@@ -109,3 +109,23 @@ class SmokeTest(TestCase):
         #segundo passo da criação de sessão precisa do passo 1
         self.client.post(reverse('new_session_step1'), {'movie': movie.id, 'cinema': cinema.id})
         check(['new_session_step2'])
+
+
+class SeedDemoTest(TestCase):
+
+    def test_seed_demo_cria_dados_e_e_idempotente(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from sessoes.models import Session
+        from tickets.models import Coupon
+
+        call_command('seed_demo', days=2, stdout=StringIO())
+        sessions=Session.objects.count()
+        self.assertGreater(sessions, 0)
+        self.assertTrue(User.objects.get(username='admin').is_superuser)
+        self.assertTrue(User.objects.get(username='cliente').check_password('cinepass123'))
+        self.assertTrue(Coupon.objects.filter(code='BEMVINDO10').exists())
+        self.assertTrue(all(s.ticket_set.count() == s.room.seats for s in Session.objects.all()))
+
+        call_command('seed_demo', days=2, stdout=StringIO())
+        self.assertEqual(Session.objects.count(), sessions)
