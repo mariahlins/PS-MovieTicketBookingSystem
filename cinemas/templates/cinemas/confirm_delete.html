@@ -1,0 +1,20 @@
+{% extends 'cinemas/base.html' %}
+{% comment %}Confirmação genérica de exclusão. Blocos: what (o que será apagado), warning, cancel_url.{% endcomment %}
+{% block title %}Confirmar exclusão · CinePass{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 560px;">
+  <div class="card panel border-danger-subtle">
+    <div class="card-body p-4 text-center">
+      <div class="display-6 text-danger mb-2"><i class="bi bi-exclamation-triangle"></i></div>
+      <h1 class="h4">Apagar {% block what %}{% endblock %}?</h1>
+      <p class="text-secondary">{% block warning %}Essa ação não pode ser desfeita.{% endblock %}</p>
+      <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Apagar</button>
+        <a href="{% block cancel_url %}{% url 'index' %}{% endblock %}" class="btn btn-outline-secondary">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

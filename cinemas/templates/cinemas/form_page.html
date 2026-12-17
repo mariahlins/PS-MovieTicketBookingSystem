@@ -1,0 +1,23 @@
+{% extends 'cinemas/base.html' %}
+{% comment %}Página genérica de formulário. Blocos: title, heading, subtitle, width, before_form, submit_label, cancel_url, after_form.{% endcomment %}
+
+{% block content %}
+<div class="container py-4" style="max-width: {% block width %}640px{% endblock %};">
+  <div class="card panel">
+    <div class="card-body p-4">
+      <h1 class="h3 mb-1">{% block heading %}{% endblock %}</h1>
+      <p class="text-secondary mb-4">{% block subtitle %}{% endblock %}</p>
+      {% block before_form %}{% endblock %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' %}
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary">{% block submit_label %}Salvar{% endblock %}</button>
+          <a href="{% block cancel_url %}{% url 'index' %}{% endblock %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+      {% block after_form %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}
