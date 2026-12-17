@@ -143,9 +143,9 @@ h1, h2, h3, h4, h5, .brand, .navbar, .btn { font-family: "Lexend", sans-serif; }
   font-weight: 700;
   min-width: 70px;
 }
+.date-label::first-letter { text-transform: uppercase; }
 .date-label {
   font-family: "Lexend", sans-serif;
-  text-transform: capitalize;
   color: var(--cp-muted);
   font-size: .95rem;
   margin: 1.5rem 0 .5rem;
@@ -258,3 +258,4 @@ h1, h2, h3, h4, h5, .brand, .navbar, .btn { font-family: "Lexend", sans-serif; }
   padding: .15rem .5rem;
   font-weight: 600;
 }
+.min-w-0 { min-width: 0; }

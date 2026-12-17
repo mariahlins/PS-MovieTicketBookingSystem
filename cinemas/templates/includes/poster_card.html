@@ -1,0 +1,11 @@
+<a class="poster-card" href="{% url 'movie' movie.id %}">
+  <div class="poster-frame">
+    {% if movie.poster %}
+      <img src="{{ movie.poster }}" alt="Pôster de {{ movie.title }}" loading="lazy">
+    {% else %}
+      <div class="poster-placeholder"><i class="bi bi-film"></i>{{ movie.title }}</div>
+    {% endif %}
+  </div>
+  <div class="poster-title">{{ movie.title }}</div>
+  <div class="poster-meta">{{ movie.get_genre1_display }} · {{ movie.duration }} min</div>
+</a>

@@ -1,41 +1,56 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Assentos · {{ session.movie.title }} · CinePass{% endblock %}
 
 {% block content %}
-<div class="container" style="color: #ebebeb;">
-    <h1 class="text-center">{{ session.movie.title }}</h1>
-    <p class="text-center">
-        {{ session.cinema }} · Sala {{ session.room.roomNumber|default:"-" }} ·
-        {{ session.date|date:"d/m/Y" }} às {{ session.hour }} · R$ {{ session.price }} (inteira)
-    </p>
-    <p class="text-center">{{ session.available_seats }} assento{{ session.available_seats|pluralize }} livre{{ session.available_seats|pluralize }}</p>
+<div class="container py-4">
+  <a href="{% url 'movie' session.movie.id %}" class="small text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> {{ session.movie.title }}</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Escolha seu assento</h1>
+      <p class="text-secondary mb-0">
+        <i class="bi bi-calendar-event"></i> {{ session.date|date:"l, d/m" }} às {{ session.hour }} ·
+        <i class="bi bi-geo-alt"></i> {{ session.cinema.cinemaName }}, Sala {{ session.room.roomNumber|default:"-" }}
+      </p>
+    </div>
+    <div class="text-end">
+      <div class="stat">R$ {{ session.price }}</div>
+      <div class="small text-secondary">inteira · meia e idoso com desconto</div>
+    </div>
+  </div>
 
-    {% if not can_buy %}
-    <div class="alert alert-warning text-center">Essa sessão já começou, as vendas estão encerradas.</div>
-    {% endif %}
+  {% if not can_buy %}
+  <div class="alert alert-warning"><i class="bi bi-clock-history"></i> Essa sessão já começou, as vendas estão encerradas.</div>
+  {% endif %}
 
+  <div class="panel p-4">
     <div class="screen">TELA</div>
-    <div class="seat-map">
-        {% for ticket in tickets %}
-            {% if ticket.is_reserved and ticket.user_id == my_profile.id %}
-                <a class="seat seat-mine" href="{% if ticket.paid %}{% url 'ticketDetail' ticket.id %}{% else %}{% url 'payTicket' ticket.id %}{% endif %}"
-                   title="Seu assento ({{ ticket.get_status_display }})">{{ ticket.seatNumber }}</a>
-            {% elif ticket.is_reserved %}
-                <span class="seat seat-taken"
-                      title="Ocupado{% if user.is_staff or user.is_superuser %} por {{ ticket.user.user.username }} ({{ ticket.get_status_display }}){% endif %}">{{ ticket.seatNumber }}</span>
-            {% elif can_buy %}
-                <a class="seat seat-free" href="{% url 'sessionTicket' ticket.id %}" title="Livre">{{ ticket.seatNumber }}</a>
-            {% else %}
-                <span class="seat seat-taken">{{ ticket.seatNumber }}</span>
-            {% endif %}
-        {% empty %}
-            <p>Essa sessão ainda não tem assentos gerados.</p>
-        {% endfor %}
+    <div class="seat-map mb-4">
+      {% for ticket in tickets %}
+        {% if ticket.is_reserved and my_profile and ticket.user_id == my_profile.id %}
+          <a class="seat seat-mine" href="{% if ticket.paid %}{% url 'ticketDetail' ticket.id %}{% else %}{% url 'payTicket' ticket.id %}{% endif %}"
+             title="Seu assento ({{ ticket.get_status_display }})" data-bs-toggle="tooltip">{{ ticket.seatNumber }}</a>
+        {% elif ticket.is_reserved %}
+          <span class="seat seat-taken" data-bs-toggle="tooltip"
+                title="Ocupado{% if user.is_staff or user.is_superuser %} por {{ ticket.user.user.username }} ({{ ticket.get_status_display }}){% endif %}">{{ ticket.seatNumber }}</span>
+        {% elif can_buy %}
+          <a class="seat seat-free" href="{% url 'sessionTicket' ticket.id %}" title="Assento {{ ticket.seatNumber }} livre" data-bs-toggle="tooltip">{{ ticket.seatNumber }}</a>
+        {% else %}
+          <span class="seat seat-taken">{{ ticket.seatNumber }}</span>
+        {% endif %}
+      {% empty %}
+        <p class="text-secondary">Essa sessão ainda não tem assentos gerados.</p>
+      {% endfor %}
     </div>
-
     <div class="seat-legend">
-        <span><span class="seat seat-free">&nbsp;</span> Livre</span>
-        <span><span class="seat seat-taken">&nbsp;</span> Ocupado</span>
-        <span><span class="seat seat-mine">&nbsp;</span> Seu</span>
+      <span><span class="seat seat-free"></span>Livre</span>
+      <span><span class="seat seat-taken"></span>Ocupado</span>
+      <span><span class="seat seat-mine"></span>Seu</span>
+      <span>{{ session.available_seats }} de {{ tickets|length }} livres</span>
     </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));</script>
 {% endblock %}

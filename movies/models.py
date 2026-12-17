@@ -4,22 +4,22 @@ class Movie(models.Model):
 
     #generos pré definidos para facilitar na filtragem dos filmes depois
     GENRES=[
-        ('None','None'),
-        ('Action','Action'),
-        ('Adventure','Adventure'),
-        ('Animation','Animation'),
-        ('Comedy','Comedy'),
+        ('None','Nenhum'),
+        ('Action','Ação'),
+        ('Adventure','Aventura'),
+        ('Animation','Animação'),
+        ('Comedy','Comédia'),
         ('Drama','Drama'),
-        ('Documentary','Documentary'),
-        ('Fantasy','Fantasy'),
-        ('Horror','Horror'),
-        ('Mystery','Mystery'),
+        ('Documentary','Documentário'),
+        ('Fantasy','Fantasia'),
+        ('Horror','Terror'),
+        ('Mystery','Mistério'),
         ('Musical','Musical'),
         ('Romance','Romance'),
-        ('Thriller','Thriller'),
-        ('Sci-Fi','Sci-fi'),
-        ('Superhero','Superhero'),
-        ('Psychological Horror','Psychological Horror'),
+        ('Thriller','Suspense'),
+        ('Sci-Fi','Ficção científica'),
+        ('Superhero','Super-herói'),
+        ('Psychological Horror','Terror psicológico'),
     ]
 
     title=models.CharField(max_length=255)

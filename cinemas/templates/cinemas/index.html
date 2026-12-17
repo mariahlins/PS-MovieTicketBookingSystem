@@ -1,61 +1,56 @@
 {% extends 'cinemas/base.html' %}
 
-{% block title %}CinePass{% endblock %}
-
 {% block content %}
-<section class="hero">
-    <h1>CinePass</h1>
-    <p>Escolha o filme, o lugar e entre na sala com o QR code no celular.</p>
-    <div class="d-flex gap-2 justify-content-center">
-        <a class="btn btn-light" href="{% url 'sessions' %}">Ver sessões</a>
-        {% if not user.is_authenticated %}
-        <a class="btn btn-outline-light" href="{% url 'register' %}">Criar conta</a>
-        {% endif %}
+<section class="hero text-center">
+  <div class="container">
+    <span class="badge rounded-pill text-bg-dark border mb-3"><i class="bi bi-qr-code"></i> Ingresso direto no celular</span>
+    <h1>Seu lugar no cinema,<br><span class="text-primary">sem fila.</span></h1>
+    <p class="lead text-secondary mt-3 mb-4">Escolha o filme, marque o assento e entre na sala com o QR code.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <a class="btn btn-primary btn-lg px-4" href="{% url 'sessions' %}"><i class="bi bi-calendar-event"></i> Ver sessões</a>
+      {% if not user.is_authenticated %}
+      <a class="btn btn-outline-light btn-lg px-4" href="{% url 'register' %}">Criar conta</a>
+      {% endif %}
     </div>
+  </div>
 </section>
 
-<section class="home-section">
-    <h2>Em cartaz</h2>
-    <div class="poster-row">
-        {% for movie in now_showing %}
-        <a class="poster" href="{% url 'movie' movie.id %}">
-            {% if movie.poster %}<img src="{{ movie.poster }}" alt="Pôster de {{ movie.title }}">{% else %}<div class="poster-placeholder">{{ movie.title }}</div>{% endif %}
-            <span>{{ movie.title }}</span>
-        </a>
-        {% empty %}
-        <p>Nenhum filme com sessão marcada no momento.</p>
-        {% endfor %}
+<div class="container py-5">
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end">
+      <h2 class="section-title h3">Em cartaz</h2>
+      <a href="{% url 'movies' %}?em_cartaz=1" class="small">Ver todos <i class="bi bi-arrow-right"></i></a>
     </div>
-</section>
+    {% if now_showing %}
+    <div class="poster-grid">
+      {% for movie in now_showing %}{% include 'includes/poster_card.html' %}{% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary">Nenhum filme com sessão marcada no momento.</p>
+    {% endif %}
+  </section>
 
-<section class="home-section">
-    <h2>Próximas sessões</h2>
-    <div class="card-container">
-        {% for session in next_sessions %}
-        <div class="card" style="width: 260px; padding: 14px;">
-            <h5>{{ session.movie.title }}</h5>
-            <p class="mb-1">{{ session.cinema.cinemaName }} · Sala {{ session.room.roomNumber|default:"-" }}</p>
-            <p class="mb-1">{{ session.date|date:"D, d/m" }} às {{ session.hour }} · R$ {{ session.price }}</p>
-            <a href="{% url 'tickets' session.id %}">Escolher assento →</a>
-        </div>
-        {% empty %}
-        <p>Nenhuma sessão marcada.</p>
-        {% endfor %}
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end">
+      <h2 class="section-title h3">Próximas sessões</h2>
+      <a href="{% url 'sessions' %}" class="small">Todas as sessões <i class="bi bi-arrow-right"></i></a>
     </div>
-    {% if next_sessions %}<p class="text-center mt-3"><a href="{% url 'sessions' %}" style="color: aliceblue;">Ver todas as sessões</a></p>{% endif %}
-</section>
+    {% if next_sessions %}
+    <div class="panel">
+      {% for session in next_sessions %}{% include 'includes/session_row.html' %}{% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary">Nenhuma sessão marcada.</p>
+    {% endif %}
+  </section>
 
-{% if latest_movies %}
-<section class="home-section">
-    <h2>Adicionados recentemente</h2>
-    <div class="poster-row">
-        {% for movie in latest_movies %}
-        <a class="poster" href="{% url 'movie' movie.id %}">
-            {% if movie.poster %}<img src="{{ movie.poster }}" alt="Pôster de {{ movie.title }}">{% else %}<div class="poster-placeholder">{{ movie.title }}</div>{% endif %}
-            <span>{{ movie.title }}</span>
-        </a>
-        {% endfor %}
+  {% if latest_movies %}
+  <section>
+    <h2 class="section-title h3">Adicionados recentemente</h2>
+    <div class="poster-grid">
+      {% for movie in latest_movies %}{% include 'includes/poster_card.html' %}{% endfor %}
     </div>
-</section>
-{% endif %}
+  </section>
+  {% endif %}
+</div>
 {% endblock %}

@@ -1,0 +1,27 @@
+<div class="session-row">
+  <div class="session-hour">{{ session.hour }}</div>
+  <div class="flex-grow-1 min-w-0">
+    <div class="fw-semibold text-truncate">{{ session.movie.title }}</div>
+    <div class="small text-secondary">
+      {{ session.date|date:"D, d/m" }} · {{ session.cinema.cinemaName }} · Sala {{ session.room.roomNumber|default:"-" }}
+    </div>
+  </div>
+  <div class="text-end d-none d-sm-block">
+    <div class="fw-semibold">R$ {{ session.price }}</div>
+    <div class="small text-secondary">{{ session.available_seats }} livre{{ session.available_seats|pluralize }}</div>
+  </div>
+  {% if session.has_started %}
+    <a href="{% url 'tickets' session.id %}" class="btn btn-sm btn-outline-secondary">Encerrada</a>
+  {% else %}
+    <a href="{% url 'tickets' session.id %}" class="btn btn-sm btn-primary">Comprar</a>
+  {% endif %}
+  {% if show_admin %}
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-label="Ações da sessão"><i class="bi bi-three-dots"></i></button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item" href="{% url 'edit_session_step1' session.id %}"><i class="bi bi-pencil"></i> Editar</a></li>
+      <li><a class="dropdown-item text-danger" href="{% url 'deleteSession' session.id %}"><i class="bi bi-trash"></i> Apagar</a></li>
+    </ul>
+  </div>
+  {% endif %}
+</div>
