@@ -1,11 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-<form action="{% url 'newCoupon' %}" method='post' style="color: aliceblue;">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button name="submit">Adicionar</button>
-</form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Novo cupom · CinePass{% endblock %}
+{% block heading %}Novo cupom{% endblock %}
+{% block subtitle %}O código é convertido para maiúsculas.{% endblock %}
+{% block submit_label %}Criar cupom{% endblock %}
+{% block cancel_url %}{% url 'coupons' %}{% endblock %}

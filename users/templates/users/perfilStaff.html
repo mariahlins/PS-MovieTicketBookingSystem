@@ -1,6 +1,51 @@
 {% extends 'cinemas/base.html' %}
-{% block content %}
-    
-<h2>STAFF</h2>
+{% block title %}Painel · CinePass{% endblock %}
 
+{% block content %}
+<div class="container">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <h1>Painel</h1>
+      <p class="text-secondary mb-0">{% if user.is_superuser %}Administrador{% else %}Funcionário{% endif %} · {{ user.username }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'new_session_step1' %}"><i class="bi bi-calendar-plus"></i> Nova sessão</a>
+      <a class="btn btn-outline-light" href="{% url 'newmovie' %}"><i class="bi bi-plus-square"></i> Novo filme</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="panel p-3 h-100"><div class="small text-secondary">Vendas hoje</div><div class="stat">{{ stats.sold_today }}</div><div class="small text-secondary">R$ {{ stats.revenue_today|floatformat:2 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel p-3 h-100"><div class="small text-secondary">Faturamento total</div><div class="stat">R$ {{ stats.revenue_total|floatformat:2 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel p-3 h-100"><div class="small text-secondary">Próximas sessões</div><div class="stat">{{ stats.upcoming_sessions }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel p-3 h-100"><div class="small text-secondary">Reservas aguardando pagamento</div><div class="stat">{{ stats.pending }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-end mb-2">
+        <h2 class="h5 mb-0">Próximas sessões</h2>
+        <a class="small" href="{% url 'sessions' %}">Todas <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="panel">
+        {% with show_admin=True %}
+        {% for session in next_sessions %}{% include 'includes/session_row.html' %}{% empty %}<p class="text-secondary p-3 mb-0">Nenhuma sessão marcada.</p>{% endfor %}
+        {% endwith %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <h2 class="h5 mb-2">Gerenciar</h2>
+      <div class="list-group">
+        <a href="{% url 'cinemas' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"><span><i class="bi bi-building me-2"></i>Cinemas e salas</span><span class="badge text-bg-secondary">{{ stats.cinemas }}</span></a>
+        <a href="{% url 'movies' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"><span><i class="bi bi-film me-2"></i>Filmes</span><span class="badge text-bg-secondary">{{ stats.movies }}</span></a>
+        <a href="{% url 'sessions' %}?passadas=1" class="list-group-item list-group-item-action"><i class="bi bi-calendar-week me-2"></i>Sessões (inclusive passadas)</a>
+        <a href="{% url 'coupons' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"><span><i class="bi bi-ticket-perforated me-2"></i>Cupons</span><span class="badge text-bg-secondary">{{ stats.active_coupons }} ativo{{ stats.active_coupons|pluralize }}</span></a>
+        {% if user.is_superuser %}
+        <a href="{% url 'user' %}" class="list-group-item list-group-item-action"><i class="bi bi-people me-2"></i>Usuários e funcionários</a>
+        <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action"><i class="bi bi-gear me-2"></i>Admin do Django</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock content %}

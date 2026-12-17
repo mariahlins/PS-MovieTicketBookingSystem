@@ -6,7 +6,7 @@
   <div class="card panel">
     <div class="card-body p-4">
       <h1 class="h3 mb-1">{% block heading %}{% endblock %}</h1>
-      <p class="text-secondary mb-4">{% block subtitle %}{% endblock %}</p>
+      <p class="text-secondary mb-4 empty-hide">{% block subtitle %}{% endblock %}</p>
       {% block before_form %}{% endblock %}
       <form method="post" novalidate>
         {% csrf_token %}

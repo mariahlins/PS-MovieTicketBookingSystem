@@ -24,13 +24,37 @@ def logoutView(request):
 def perfilClient(request):
     return render(request, 'users/perfilClient.html')
 
+def _dashboard(request):
+    from django.db.models import Sum
+    from cinemas.models import Cinema
+    from movies.models import Movie
+    from sessoes.models import Session
+    from tickets.models import Coupon, Ticket
+
+    today=timezone.localdate()
+    purchases=Payment.objects.filter(kind='PURCHASE', status='COMPLETED')
+    context={
+        'stats': {
+            'movies': Movie.objects.count(),
+            'cinemas': Cinema.objects.count(),
+            'upcoming_sessions': Session.objects.upcoming().count(),
+            'sold_today': purchases.filter(paidAt__date=today).count(),
+            'revenue_today': purchases.filter(paidAt__date=today).aggregate(t=Sum('amount'))['t'] or 0,
+            'revenue_total': purchases.aggregate(t=Sum('amount'))['t'] or 0,
+            'pending': Ticket.objects.filter(status='PENDING').count(),
+            'active_coupons': sum(1 for c in Coupon.objects.filter(active=True) if c.is_valid()),
+        },
+        'next_sessions': Session.objects.upcoming().select_related('movie', 'cinema', 'room')[:5],
+    }
+    return render(request, 'users/perfilStaff.html', context)
+
 @staff_required
 def perfilStaff(request):
-    return render(request, 'users/perfilStaff.html')
+    return _dashboard(request)
 
 @superuser_required
 def perfilAdmin(request):
-    return render(request, 'users/perfilAdmin.html')
+    return _dashboard(request)
 
 @superuser_required
 def user(request):

@@ -1,17 +1,34 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Usuários · CinePass{% endblock %}
+
 {% block content %}
-
-<div class="container" style="color: aliceblue;">
-    <a href="{% url 'registerStaff' %}" style="color: azure;">Registrar funcionário</a>
-    <ul style="display: grid;">
-        {% for p in users %}
-        <li>
-            {{ p }}
-            {% if p.user.is_superuser %}<strong>[admin]</strong>{% elif p.user.is_staff %}<strong>[staff]</strong>{% endif %}
-            <a href="{% url 'editStaff' p.id %}">editar usuário</a>
-        </li>
-        {% endfor %}
-    </ul>
+<div class="container">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <h1 class="mb-0">Usuários</h1>
+    <a class="btn btn-primary" href="{% url 'registerStaff' %}"><i class="bi bi-person-plus"></i> Novo funcionário</a>
+  </div>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr class="text-secondary small"><th class="ps-3">Usuário</th><th>Nome</th><th>E-mail</th><th>Papel</th><th>Saldo</th><th></th></tr></thead>
+        <tbody>
+          {% for p in users %}
+          <tr>
+            <td class="ps-3 fw-semibold">{{ p.user.username }}</td>
+            <td>{{ p.user.get_full_name|default:"—" }}</td>
+            <td class="small text-secondary">{{ p.user.email|default:"—" }}</td>
+            <td>
+              {% if p.user.is_superuser %}<span class="badge bg-primary">Administrador</span>
+              {% elif p.user.is_staff %}<span class="badge text-bg-info">Funcionário</span>
+              {% else %}<span class="badge text-bg-secondary">Cliente</span>{% endif %}
+            </td>
+            <td class="small">R$ {{ p.wallet.balance }}</td>
+            <td class="text-end pe-3"><a href="{% url 'editStaff' p.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Editar</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
-
 {% endblock content %}

@@ -1,20 +1,40 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}{{ cinema.cinemaName }} · CinePass{% endblock %}
 
 {% block content %}
+<div class="container">
+  <div class="page-header">
+    <a href="{% url 'cinemas' %}" class="small text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> Cinemas</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2">
+      <div>
+        <h1 class="mb-0">{{ cinema.cinemaName }}</h1>
+        <p class="text-secondary mb-0"><i class="bi bi-geo-alt"></i> {{ cinema.city }} - {{ cinema.state }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-primary" href="{% url 'newRoom' cinemaId %}"><i class="bi bi-plus-lg"></i> Nova sala</a>
+        <a class="btn btn-outline-secondary" href="{% url 'editCinema' cinemaId %}"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-outline-danger" href="{% url 'deleteCinema' cinemaId %}"><i class="bi bi-trash"></i></a>
+      </div>
+    </div>
+  </div>
 
-    <h2 style="color: aliceblue;">Cinema: {{cinema}}</h2>
-    <p><a href="{% url 'newRoom' cinemaId %}">Adicione uma nova sala</a></p>
-    <p style="color: aliceblue;">Salas:</p>
-    <ul>
-        {% for room in rooms %}
-        <li>
-            <h3>{{room}}</h3>
-            <p>número de assentos: {{room.seats}}</p>
-            <p><a href="{% url 'editRoom' room.id %}">Editar sala</a></p>
-            <p><a href="{% url 'deleteRoom' room.id %}">Apagar sala</a></p>
-        </li>
-        {% empty %} <li>Não há salas registradas</li>
-        {% endfor %}
-    </ul>
-    <p><a href="{% url 'deleteCinema' cinemaId %}">deletar cinema</a></p>
+  <div class="row g-3">
+    {% for room in rooms %}
+    <div class="col-sm-6 col-lg-4">
+      <div class="panel p-3 h-100 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold fs-5">Sala {{ room.roomNumber }}</div>
+          <div class="text-secondary small"><i class="bi bi-person-fill"></i> {{ room.seats }} assentos</div>
+        </div>
+        <div class="d-flex gap-1">
+          <a href="{% url 'editRoom' room.id %}" class="btn btn-sm btn-outline-secondary" title="Editar sala"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'deleteRoom' room.id %}" class="btn btn-sm btn-outline-danger" title="Apagar sala"><i class="bi bi-trash"></i></a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-secondary">Nenhuma sala cadastrada. <a href="{% url 'newRoom' cinemaId %}">Adicionar a primeira</a>.</p>
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}

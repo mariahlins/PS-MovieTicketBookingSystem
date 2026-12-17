@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-    <p>Adicione uma nova sessao:</p>
-    <form action="{% url 'new_session_step2' %}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Adicionar</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Nova sessão · passo 2 de 2 · CinePass{% endblock %}
+{% block heading %}Nova sessão · passo 2 de 2{% endblock %}
+{% block subtitle %}Sala, data, horário e preço da inteira. Os assentos são gerados automaticamente.{% endblock %}
+{% block submit_label %}Criar sessão{% endblock %}
+{% block cancel_url %}{% url 'new_session_step1' %}{% endblock %}

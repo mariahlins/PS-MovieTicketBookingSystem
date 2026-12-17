@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-    <p style="color: aliceblue;">Editar sessão:</p>
-    <form action="{% url 'edit_session_step2' session.id %}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="step2">Salvar</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Editar sessão · passo 2 de 2 · CinePass{% endblock %}
+{% block heading %}Editar sessão · passo 2 de 2{% endblock %}
+{% block subtitle %}Trocar a sala só é possível se nenhum ingresso foi reservado. Um preço novo vale para os assentos ainda livres.{% endblock %}
+{% block submit_label %}Salvar{% endblock %}
+{% block cancel_url %}{% url 'edit_session_step1' session.id %}{% endblock %}

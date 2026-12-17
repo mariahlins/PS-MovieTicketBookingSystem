@@ -1,11 +1,6 @@
-{% extends 'cinemas/base.html' %}
-{% block content %}
-    
-    <form action="{% url 'registerStaff' %}" method="post" style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">registrar</button>
-        <input type="hidden" name="next" value="{% url 'index' %}" />
-    </form>
-
-{% endblock content %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Novo usuário da equipe · CinePass{% endblock %}
+{% block heading %}Novo usuário da equipe{% endblock %}
+{% block subtitle %}Funcionário gerencia cinemas, filmes, sessões e cupons; administrador também gerencia usuários.{% endblock %}
+{% block submit_label %}Criar usuário{% endblock %}
+{% block cancel_url %}{% url 'user' %}{% endblock %}

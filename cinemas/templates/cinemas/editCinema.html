@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Editar {{ cinema.cinemaName }} · CinePass{% endblock %}
+{% block heading %}Editar {{ cinema.cinemaName }}{% endblock %}
 
-{% block content %}
-
-    <p>Editar cinema:</p>
-    <form action="{% url 'editCinema' cinema.id %}" method='post'>
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Salvar</button>
-    </form>
-
-{% endblock %}
+{% block submit_label %}Salvar{% endblock %}
+{% block cancel_url %}{% url 'cinema' cinema.id %}{% endblock %}

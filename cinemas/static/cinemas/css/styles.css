@@ -271,3 +271,5 @@ h1, h2, h3, h4, h5, .brand, .navbar, .btn { font-family: "Lexend", sans-serif; }
   -webkit-box-shadow: 0 0 0 1000px var(--cp-surface-2) inset;
   -webkit-text-fill-color: var(--cp-text);
 }
+.empty-hide:empty { display: none; }
+.form-control, .form-select { border-color: #34344a; }

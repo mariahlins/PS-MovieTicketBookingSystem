@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-    <p style="color: aliceblue;">Editar sessão:</p>
-    <form action="{% url 'edit_session_step1' session.id %}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="step1">Próximo</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Editar sessão · passo 1 de 2 · CinePass{% endblock %}
+{% block heading %}Editar sessão · passo 1 de 2{% endblock %}
+{% block subtitle %}{{ session }}{% endblock %}
+{% block submit_label %}Próximo{% endblock %}
+{% block cancel_url %}{% url 'sessions' %}{% endblock %}

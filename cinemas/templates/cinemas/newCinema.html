@@ -1,32 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-    <div class="container" style="color: aliceblue;">
-        <h1 class="my-4">Adicione um novo cinema:</h1>
-        <form action="{% url 'newCinema' %}" method="post" class="form needs-validation" novalidate>
-            {% csrf_token %}
-            
-            <div class="input-span">
-                <label for="{{ form.cinemaName.id_for_label }}" class="label" style="color: aliceblue;">Nome do Cinema</label>
-                {{ form.cinemaName }}
-            </div>
-            
-            <div class="input-span">
-                <label for="{{ form.state.id_for_label }}" class="label">Estado</label>
-                {{ form.state }}
-            </div>
-            
-            <div class="input-span">
-                <label for="{{ form.city.id_for_label }}" class="label">Cidade</label>
-                {{ form.city }}
-            </div>
-            
-            <div class="input-span">
-                <label for="{{ form.rooms.id_for_label }}" class="label">Número de Salas</label>
-                {{ form.rooms }}
-            </div>
-            
-            <button type="submit" class="submit">Adicionar</button>
-        </form>
-    </div>
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Novo cinema · CinePass{% endblock %}
+{% block heading %}Novo cinema{% endblock %}
+{% block subtitle %}Depois de salvar, cadastre as salas.{% endblock %}
+{% block submit_label %}Criar cinema{% endblock %}
+{% block cancel_url %}{% url 'cinemas' %}{% endblock %}

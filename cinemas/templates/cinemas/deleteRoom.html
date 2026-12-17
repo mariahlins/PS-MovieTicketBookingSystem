@@ -1,11 +1,4 @@
-{% extends "cinemas/base.html" %}
-
-{% block content %}
-  <h2 style="color: aliceblue;">Confirmar Exclusão</h2>
-  <p style="color: aliceblue;">Tem certeza de que deseja excluir o cinema "{{ cinema.cinemaName }}"?</p>
-  <form method="POST">
-    {% csrf_token %}
-    <button type="submit">Confirmar Exclusão</button>
-    <a href="{% url 'cinema' room.cinema.id %}">Cancelar</a>
-  </form>
-{% endblock %}
+{% extends 'cinemas/confirm_delete.html' %}
+{% block what %}a sala {{ room.roomNumber }} de {{ cinema.cinemaName }}{% endblock %}
+{% block warning %}As sessões dessa sala ficarão sem sala.{% endblock %}
+{% block cancel_url %}{% url 'cinema' cinema.id %}{% endblock %}

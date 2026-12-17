@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-    <p>Adicione um novo filme:</p>
-    <form action="{% url 'newmovie'%}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Adicionar</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Novo filme · CinePass{% endblock %}
+{% block heading %}Novo filme{% endblock %}
+{% block subtitle %}Usuários que aceitam notificações recebem um e-mail.{% endblock %}
+{% block submit_label %}Cadastrar filme{% endblock %}
+{% block cancel_url %}{% url 'movies' %}{% endblock %}

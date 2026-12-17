@@ -1,28 +1,35 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Cinemas · CinePass{% endblock %}
 
 {% block content %}
-
-<h2 style="text-align: center; color:ghostwhite; font-family: 'Lexend', sans-serif;">Todos os cinemas</h2>
-
 <div class="container">
-    <div class="card-container">
-        {% for cinema in cinemas %}
-        <div class="card">
-            <h2><a href="{% url 'cinema' cinema.id %}">{{ cinema }}</a></h2>
-            {% if user.is_superuser %}
-            <a href="{% url 'editCinema' cinema.id %}" class="btn">Editar cinema</a>
-            {% endif %}
-        </div>
-        {% empty %}
-        <div class="card">
-            <p>Não há cinemas registrados</p>
-        </div>
-        {% endfor %}
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <h1 class="mb-0">Cinemas</h1>
+    <a class="btn btn-primary" href="{% url 'newCinema' %}"><i class="bi bi-plus-lg"></i> Novo cinema</a>
+  </div>
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr class="text-secondary small"><th class="ps-3">Nome</th><th>Cidade</th><th>Salas cadastradas</th><th>Desde</th><th></th></tr></thead>
+        <tbody>
+          {% for cinema in cinemas %}
+          <tr>
+            <td class="ps-3"><a href="{% url 'cinema' cinema.id %}" class="fw-semibold text-decoration-none">{{ cinema.cinemaName }}</a></td>
+            <td>{{ cinema.city }} - {{ cinema.state }}</td>
+            <td>{{ cinema.room_set.count }}</td>
+            <td class="small text-secondary">{{ cinema.dateAdded|date:"d/m/Y" }}</td>
+            <td class="text-end pe-3 text-nowrap">
+              <a href="{% url 'cinema' cinema.id %}" class="btn btn-sm btn-outline-light">Salas</a>
+              <a href="{% url 'editCinema' cinema.id %}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'deleteCinema' cinema.id %}" class="btn btn-sm btn-outline-danger" title="Apagar"><i class="bi bi-trash"></i></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-secondary p-3">Nenhum cinema cadastrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+  </div>
 </div>
-
-{% if user.is_superuser %}
-    <a class="menu2" href="{% url 'newCinema' %}">Adicionar novo cinema</a>
-{% endif %}
-
 {% endblock %}

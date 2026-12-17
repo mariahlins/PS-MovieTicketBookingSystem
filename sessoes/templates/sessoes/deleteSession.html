@@ -1,13 +1,4 @@
-{% extends "cinemas/base.html" %}
-
-{% block content %}
-
-  <h2 style="color: aliceblue;">Confirmar Exclusão</h2>
-  <p style="color: aliceblue;">Tem certeza de que deseja excluir a sessao "{{ session.movie.title }} - {{ session.date }}"?</p>
-  <form method="POST">
-    {% csrf_token %}
-    <button type="submit">Confirmar Exclusão</button>
-    <a href="{% url 'index' %}">Cancelar</a>
-  </form>
-
-{% endblock %}
+{% extends 'cinemas/confirm_delete.html' %}
+{% block what %}a sessão {{ session }}{% endblock %}
+{% block warning %}Os assentos dessa sessão serão apagados. Sessões futuras com ingressos pagos não podem ser apagadas.{% endblock %}
+{% block cancel_url %}{% url 'sessions' %}{% endblock %}
