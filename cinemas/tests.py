@@ -16,6 +16,21 @@ class CinemaPermissionTest(TestCase):
     def test_home_publica(self):
         self.assertEqual(self.client.get(reverse('index')).status_code, 200)
 
+    def test_home_mostra_so_filmes_com_sessao_futura(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from movies.models import Movie
+        from sessoes.models import Session
+        em_cartaz=Movie.objects.create(title='Em Cartaz', plot='p', duration=90, year='2026', director='d', country='BR', rating=0)
+        antigo=Movie.objects.create(title='Antigo', plot='p', duration=90, year='2020', director='d', country='BR', rating=0)
+        Session.objects.create(movie=em_cartaz, cinema=self.cinema, room=self.room,
+                               date=timezone.localdate() + timedelta(days=1), hour='19:00', price=10)
+        Session.objects.create(movie=antigo, cinema=self.cinema, room=self.room,
+                               date=timezone.localdate() - timedelta(days=3), hour='19:00', price=10)
+        resp=self.client.get(reverse('index'))
+        self.assertEqual(list(resp.context['now_showing']), [em_cartaz])
+        self.assertEqual(len(resp.context['next_sessions']), 1)
+
     def test_cliente_nao_gerencia_cinemas(self):
         self.client.force_login(self.cliente)
         for url in (reverse('cinemas'), reverse('newCinema'), reverse('deleteCinema', args=[self.cinema.id])):

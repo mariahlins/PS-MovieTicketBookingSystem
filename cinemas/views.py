@@ -1,5 +1,8 @@
 from users.decorators import staff_required
 from django.shortcuts import get_object_or_404, render
+from movies.models import Movie
+from sessoes.models import Session
+
 from .models import Cinema, Room
 from .forms import CinemaForm, RoomForm
 from django.http import HttpResponseRedirect, HttpResponseNotFound
@@ -8,7 +11,15 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 
 def index(request):
-    return render(request, 'cinemas/index.html')
+    #home: filmes com sessões futuras ("em cartaz") e as próximas sessões
+    upcoming=Session.objects.upcoming().select_related('movie', 'cinema', 'room')
+    now_showing=Movie.objects.filter(session__in=upcoming).distinct().order_by('title')
+    context={
+        'now_showing': now_showing,
+        'next_sessions': upcoming[:6],
+        'latest_movies': Movie.objects.order_by('-dateAdded', '-id')[:4],
+    }
+    return render(request, 'cinemas/index.html', context)
 
 # @login_required faz com que apenas usuários que estejam logados possam acessar
 @staff_required
