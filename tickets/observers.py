@@ -1,3 +1,4 @@
+from django.conf import settings
 from abc import ABC, abstractmethod
 from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
@@ -52,7 +53,7 @@ class TicketEmailObserver(Observer):
         email = EmailMessage(
             subject=f"Confirmação de Pagamento e Ticket - {ticket.session.movie.title}",
             body=text_content,
-            from_email='cinepass.p3@gmail.com',
+            from_email=settings.DEFAULT_FROM_EMAIL,
             to=[user.email],
         )
         email.attach(qr_code_image.name, qr_code_image.read(), 'image/png')

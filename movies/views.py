@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import render
 from .models import Movie
 from tickets.models import Ticket
@@ -195,7 +196,7 @@ def notifyNewMovie(movie):
             subject=f"Novo filme disponível: {movie.title}",
             #conteúdo em texto puro (sem HTML)
             body=textContent,
-            from_email='cinepass.p3@gmail.com',
+            from_email=settings.DEFAULT_FROM_EMAIL,
             #puxa o email do usuario que estamos percorrendo no for
             to=[user.user.email]
         )
