@@ -1,4 +1,8 @@
-from django.shortcuts import render
+from users.decorators import staff_required
+from django.shortcuts import get_object_or_404, render
+from movies.models import Movie
+from sessoes.models import Session
+
 from .models import Cinema, Room
 from .forms import CinemaForm, RoomForm
 from django.http import HttpResponseRedirect, HttpResponseNotFound
@@ -7,10 +11,18 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 
 def index(request):
-    return render(request, 'cinemas/index.html')
+    #home: filmes com sessões futuras ("em cartaz") e as próximas sessões
+    upcoming=Session.objects.upcoming().select_related('movie', 'cinema', 'room')
+    now_showing=Movie.objects.filter(session__in=upcoming).distinct().order_by('title')
+    context={
+        'now_showing': now_showing,
+        'next_sessions': upcoming[:6],
+        'latest_movies': Movie.objects.order_by('-dateAdded', '-id')[:4],
+    }
+    return render(request, 'cinemas/index.html', context)
 
 # @login_required faz com que apenas usuários que estejam logados possam acessar
-@login_required
+@staff_required
 def cinemas(request):
     #Resgata todos os cinemas para listagem
     cinemas=Cinema.objects.order_by('dateAdded')
@@ -18,7 +30,7 @@ def cinemas(request):
     return render(request, 'cinemas/cinemas.html', context)
 
 # essa função vai retornar o cinema com o id especificado no request
-@login_required
+@staff_required
 def cinema(request, cinemaId):
     #tratamento para o caso de o id do cinema não retornar nada
     try:
@@ -31,7 +43,7 @@ def cinema(request, cinemaId):
     context = {'cinema': cinema, 'rooms': rooms, 'cinemaId': cinemaId}
     return render(request, 'cinemas/cinema.html', context)
 
-@login_required
+@staff_required
 def newCinema(request):
     #se o metodo for 'GET', significa que o formulário esta sendo carregado, portanto um form vazio é criado
     if request.method!='POST':
@@ -55,7 +67,7 @@ def newCinema(request):
     context={'form':form}
     return render(request, 'cinemas/newCinema.html', context)
 
-@login_required
+@staff_required
 def newRoom(request, cinemaId):
     # vai funcionar semelhante ao newCinema com exceção do fato de que primeiro temos que pegar o id no request do cinema para adicionar a sala
     # já que cada sala está associada a um cinema
@@ -86,7 +98,7 @@ def newRoom(request, cinemaId):
     context = {'cinema': cinema, 'form': form, 'cinemaId': cinemaId}
     return render(request, 'cinemas/newRoom.html', context)
 
-@login_required
+@staff_required
 def editCinema(request, cinemaId):
     try:
         #procura o cinema que corresponde o id do request e salva na variavel cinema para ser editado
@@ -114,17 +126,11 @@ def editCinema(request, cinemaId):
     context={'cinema':cinema, 'form': form}
     return render(request, 'cinemas/editCinema.html', context)
 
-@login_required
+@staff_required
 def editRoom(request, roomId):
     #mesma lógica do editCinema, exceto que não podemos alterar apenas o id do cinema da sala
-    room=Room.objects.get(id=roomId)
-    #vai associar o id do cinema associada à sala à variavel 
-    cinemaId = room.cinema.id
-    try:
-        #procura o cinema da sala que queremos editar
-        cinema = Cinema.objects.get(id=cinemaId)
-    except Cinema.DoesNotExist:
-        return HttpResponseNotFound("Cinema não encontrado")
+    room=get_object_or_404(Room.objects.select_related('cinema'), id=roomId)
+    cinema=room.cinema
 
     if request.method=='POST':
         #mesma lógica do editCinema
@@ -143,7 +149,7 @@ def editRoom(request, roomId):
     context={'room':room, 'cinema':cinema, 'form': form}
     return render(request, 'cinemas/editRoom.html', context)
 
-@login_required
+@staff_required
 def deleteCinema(request, cinemaId):
     try:
         #puxa o cinema que corresponde ao Id passado no request
@@ -159,7 +165,7 @@ def deleteCinema(request, cinemaId):
     context = {'cinema': cinema}
     return render(request, 'cinemas/deleteCinema.html', context)
 
-@login_required
+@staff_required
 def deleteRoom(request, roomId):
     try:
         #puxa a sala que é passada no request

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Ambientes virtuais
+psenv/
+.venv/
+venv/
+
+# Banco local e segredos
+db.sqlite3
+.env
+
+# Arquivos coletados / mídia
+staticfiles/
+media/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+{% extends 'cinemas/base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; color: aliceblue;">
+  <h1>{{ title }}</h1>
+  <p><small>Por segurança guardamos só os 4 últimos dígitos. O CVV nunca é armazenado.</small></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Adicionar cartão</button>
+    <a href="{% url 'walletDetail' %}" class="btn btn-link">Voltar</a>
+  </form>
+</div>
+{% endblock %}

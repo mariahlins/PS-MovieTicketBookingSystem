@@ -2,7 +2,20 @@
 
 {% block content %}
 
-<h2 style="text-align: center; color:ghostwhite; font-family: 'Lexend', sans-serif;">Todos os filmes</h2>
+<h2 style="text-align: center; color:ghostwhite; font-family: 'Lexend', sans-serif;">Filmes</h2>
+
+<form method="get" class="d-flex flex-wrap justify-content-center gap-2 my-3" style="color: aliceblue;">
+    <input type="search" name="q" value="{{ query }}" placeholder="Título ou diretor" class="form-control form-control-sm" style="max-width: 240px;">
+    <select name="genero" class="form-select form-select-sm" style="max-width: 200px;">
+        <option value="">Todos os gêneros</option>
+        {% for value, label in genres %}
+        <option value="{{ value }}" {% if genre == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <label class="d-flex align-items-center gap-1"><input type="checkbox" name="em_cartaz" value="1" {% if only_showing %}checked{% endif %}> Só em cartaz</label>
+    <button class="btn btn-sm btn-light">Filtrar</button>
+    {% if query or genre or only_showing %}<a class="btn btn-sm btn-outline-light" href="{% url 'movies' %}">Limpar</a>{% endif %}
+</form>
 <div class="movies-screen">
     {% for movie in movies %}
     <div class="main_card">
@@ -10,10 +23,10 @@
             <div class="card_details">
                 <h1><a href="{% url 'movie' movie.id %}" style="font-size: 26px;">{{movie.title}} ({{movie.year}})</a></h1>
                 <p class="disc">{{movie.plot}}</p>
-                <a href="{% url 'movie' movie.id %}">Read More</a>
+                <a href="{% url 'movie' movie.id %}">Ver mais</a>
                 <div class="card_cat">
                     <p class="year">{{movie.year}}</p>
-                    <p class="genre">{{movie.genre1}}</p>
+                    <p class="genre">{{movie.get_genre1_display}}{% if movie.genre2 and movie.genre2 != 'None' %} / {{ movie.get_genre2_display }}{% endif %}</p>
                     <p class="time">{{movie.duration}} minutos</p>
                 </div>
             </div>
@@ -26,7 +39,7 @@
     </div>
     {% empty %}
     <div class="card">
-        <p>Não há filmes registrados</p>
+        <p>Nenhum filme encontrado.</p>
     </div>
     {% endfor %}
 </div>

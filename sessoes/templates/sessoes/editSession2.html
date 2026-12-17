@@ -2,11 +2,11 @@
 
 {% block content %}
 
-    <p>Adicione uma nova sessao:</p>
+    <p style="color: aliceblue;">Editar sessão:</p>
     <form action="{% url 'edit_session_step2' session.id %}" method='post' style="color: aliceblue;">
         {% csrf_token %}
         {{ form.as_p }}
-        <button name="step2">Editar</button>
+        <button name="step2">Salvar</button>
     </form>
 
 {% endblock %}
