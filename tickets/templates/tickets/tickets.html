@@ -1,52 +1,41 @@
-
 {% extends 'cinemas/base.html' %}
 
 {% block content %}
-<div style="display: flex; align-items: center; justify-content: center;">
-    <h1 style="color: #ebebeb">Ingressos para {{ session.movie.title }} - {{ session.date }}</h1>
-</div>
-{% if user.is_superuser or user.is_staff %}
-<div class="container">
-    <div class="card-container">
+<div class="container" style="color: #ebebeb;">
+    <h1 class="text-center">{{ session.movie.title }}</h1>
+    <p class="text-center">
+        {{ session.cinema }} · Sala {{ session.room.roomNumber|default:"-" }} ·
+        {{ session.date|date:"d/m/Y" }} às {{ session.hour }} · R$ {{ session.price }} (inteira)
+    </p>
+    <p class="text-center">{{ session.available_seats }} assento{{ session.available_seats|pluralize }} livre{{ session.available_seats|pluralize }}</p>
+
+    {% if not can_buy %}
+    <div class="alert alert-warning text-center">Essa sessão já começou, as vendas estão encerradas.</div>
+    {% endif %}
+
+    <div class="screen">TELA</div>
+    <div class="seat-map">
         {% for ticket in tickets %}
-        <div class="card">
-            Assento: {{ ticket.seatNumber }}<br>
-            {% if ticket.is_reserved %}
-            <h4 style="color: crimson;">Status: INDISPONÍVEL</h4>
-            <h4>Tipo de Ingresso: {{ ticket.get_ticketType_display }}</h4>
-            {{ticket.status}}
+            {% if ticket.is_reserved and ticket.user_id == my_profile.id %}
+                <a class="seat seat-mine" href="{% if ticket.paid %}{% url 'ticketDetail' ticket.id %}{% else %}{% url 'payTicket' ticket.id %}{% endif %}"
+                   title="Seu assento ({{ ticket.get_status_display }})">{{ ticket.seatNumber }}</a>
+            {% elif ticket.is_reserved %}
+                <span class="seat seat-taken"
+                      title="Ocupado{% if user.is_staff or user.is_superuser %} por {{ ticket.user.user.username }} ({{ ticket.get_status_display }}){% endif %}">{{ ticket.seatNumber }}</span>
+            {% elif can_buy %}
+                <a class="seat seat-free" href="{% url 'sessionTicket' ticket.id %}" title="Livre">{{ ticket.seatNumber }}</a>
             {% else %}
-            <h4 style="color: darkgreen;">
-                Status: DISPONÍVEL 
-                {{ticket.status}}
-            </h4>
-            <a href="{% url 'sessionTicket' ticket.id %}">comprar</a>
+                <span class="seat seat-taken">{{ ticket.seatNumber }}</span>
             {% endif %}
-        </div>
+        {% empty %}
+            <p>Essa sessão ainda não tem assentos gerados.</p>
         {% endfor %}
     </div>
-</div>
-{% else %}
-<div class="ticket-container">
-    <div class="ticket-card-container">
-        {% for ticket in tickets %}
-        <div class="ticket-card">
-            <h2 style="color:#d2d1d1;">{{ticket.seatNumber}}</h2>
-            {% if ticket.is_reserved %}
-                <h2 style="color: #d2d1d1;">OCUPADO</h2>
-                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px; margin-right: 8px;" viewBox="0 0 16 16" fill="currentColor" class="bi bi-person-circle"></svg>
-                    <path d="M13.468 12.37C12.758 11.226 11.421 10.5 8 10.5s-4.758.726-5.468 1.87A6.982 6.982 0 0 0 8 15a6.982 6.982 0 0 0 5.468-2.63zM8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-                    <path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 13a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/>
-                </svg>
-            {% else %}
-            <a class="buyticket" href="{% url 'sessionTicket' ticket.id %}">Comprar</a>
-            {% endif %}
-        </div>
-        {% endfor %}
+
+    <div class="seat-legend">
+        <span><span class="seat seat-free">&nbsp;</span> Livre</span>
+        <span><span class="seat seat-taken">&nbsp;</span> Ocupado</span>
+        <span><span class="seat seat-mine">&nbsp;</span> Seu</span>
     </div>
 </div>
-
-
-{% endif %}
-
 {% endblock %}

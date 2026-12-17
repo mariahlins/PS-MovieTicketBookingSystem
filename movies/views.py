@@ -1,16 +1,18 @@
-from django.conf import settings
-from django.shortcuts import render
+from users.decorators import is_staff, staff_required
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.db.models import Avg
+
+from sessoes.models import Session
+
 from .models import Movie
 from tickets.models import Ticket
-from users.models import Review, Profile
+from users.models import Review
 from .forms import MovieForm, ReviewForm
 from django.http import HttpResponseRedirect, HttpResponseNotFound
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
-from django.core.mail import EmailMessage
-from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 #listar todos os filmes cadastrados
 def movies(request):
@@ -20,19 +22,17 @@ def movies(request):
 
 #resgatar apenas um filmes especifico passado no request
 def movie(request, movieId):
-    try:
-        #puxa o filme pelo id passado
-        movie=Movie.objects.get(id=movieId)
-    except Movie.DoesNotExist:
-        return HttpResponseNotFound("Filme não encontrado")
-    
-    #vai filtrar todos os reviews que estão associados a esse filme para serem listados na tela
-    reviews=Review.objects.filter(movie=movie)
+    movie=get_object_or_404(Movie, id=movieId)
 
-    context = {'movie': movie, 'movieId': movieId, 'reviews':reviews}
+    #vai filtrar todos os reviews que estão associados a esse filme para serem listados na tela
+    reviews=Review.objects.filter(movie=movie).select_related('profile__user').order_by('-created_at')
+    average=reviews.aggregate(avg=Avg('rate'))['avg']
+    sessions=[s for s in Session.objects.upcoming().filter(movie=movie).select_related('cinema', 'room')]
+
+    context = {'movie': movie, 'movieId': movieId, 'reviews':reviews, 'average':average, 'sessions':sessions}
     return render(request, 'movies/movie.html', context)
 
-@login_required
+@staff_required
 def newmovie(request):
     if request.method!='POST':
         form=MovieForm()
@@ -53,7 +53,7 @@ def newmovie(request):
     context={'form':form}
     return render(request, 'movies/newmovie.html', context)
 
-@login_required
+@staff_required
 def deleteMovie(request, movieId):
     try:
         #busca o filme com o Id correspondente ao passado no request
@@ -69,7 +69,7 @@ def deleteMovie(request, movieId):
     context = {'movie': movie}
     return render(request, 'movies/deleteMovie.html', context)
 
-@login_required
+@staff_required
 def editMovie(request, movieId):
     try:
         #busca o filme passado no request pelo id
@@ -94,36 +94,30 @@ def editMovie(request, movieId):
         form=MovieForm(instance=movie)
 
     context={'movie':movie, 'form':form}
-    return render(request,'movie/editMovie.html', context)
+    return render(request,'movies/editMovie.html', context)
 
 @login_required
 def newReview(request, ticketId):
-    try:
-        #busca o ticket que é passado no request
-        ticket=Ticket.objects.get(id=ticketId)
-    except Ticket.DoesNotExist:
-        return HttpResponseNotFound("Filme não encontrado")
-    
+    #só o dono do ticket, e apenas se ele foi pago, pode avaliar o filme
+    ticket=get_object_or_404(Ticket, id=ticketId, user=request.user.profile, paid=True)
+
     #resgata as informações do filme e do perfil que estão associados ao ticket
     movie=ticket.session.movie
     #request.user.profile porque profile foi uma classe criada em users/models
     profile=request.user.profile
-    
+
+    existing=Review.objects.filter(movie=movie, profile=profile).first()
+    if existing:
+        messages.info(request, "Você já avaliou esse filme. Edite sua avaliação.")
+        return redirect('editReview', reviewId=existing.id)
+
     if request.method=='POST':
-        #se o metodo for post vai pegar as informações que o usuário digitou e vai automaticamente completar os campos de profile e de movie
-        #poderia ser form=ReviewForm(request.POST, movie=ticket.session.movie, profile=request.user.profile)
+        #pega as informações que o usuário digitou e completa automaticamente os campos de profile e de movie
         form=ReviewForm(request.POST, movie=movie, profile=profile)
         if form.is_valid():
-            #se o form não tiver nenhum problema, vai salvar as informações do review e redirecionar para a pagina de perfil do usuario
-            try:
-                form.save()   
-                return HttpResponseRedirect(reverse('perfilClient'))
-            except IntegrityError:
-                form.add_error(None, "Erro ao salvar o formulário. Dados duplicados ou violação de integridade.")
-            except Exception as e:
-                form.add_error(None, f"Erro inesperado: {e}")
-        else:
-            form.add_error(None, "Erro de validação do formulário")
+            form.save()
+            messages.success(request, "Avaliação publicada!")
+            return redirect('movie', movieId=movie.id)
     else:
         form=ReviewForm(movie=movie, profile=profile)
 
@@ -132,75 +126,35 @@ def newReview(request, ticketId):
 
 @login_required
 def editReview(request, reviewId):
-    try:
-        #resgata o review passado no request
-        review=Review.objects.get(id=reviewId)
-    except Review.DoesNotExist:
-        return HttpResponseNotFound("Review não encontrado")
-    
-    #resgata as informações do profile associado e do filme
-    profile=request.user.profile
+    #só o autor pode editar o próprio review
+    review=get_object_or_404(Review, id=reviewId, profile=request.user.profile)
     movie=review.movie
-    
+
     if request.method=='POST':
-        #se o metodo for post, "salva o estado atual" do form e mantem o filme e o usuário
-        form=ReviewForm(instance=review, data=request.POST, movie=movie, profile=profile)
+        form=ReviewForm(instance=review, data=request.POST, movie=movie, profile=review.profile)
         if form.is_valid():
-            #se o form for válido e nao tiver problemas, salva e redireciona de volta para o perfil do cliente em questao
-            try:
-                form.save()
-                return HttpResponseRedirect(reverse('perfilClient'))
-            except IntegrityError:
-                form.add_error(None, "Erro ao salvar. Dados duplicados ou violação de integridade")
-            except Exception as e:
-                    form.add_error(None, f"Erro inesperado: {e}")
+            form.save()
+            messages.success(request, "Avaliação atualizada.")
+            return redirect('movie', movieId=movie.id)
     else:
-        form=ReviewForm(instance=review)
+        form=ReviewForm(instance=review, movie=movie, profile=review.profile)
 
     context={'review':review, 'form':form}
     return render(request,'movies/editReview.html', context)
 
 @login_required
 def deleteReview(request, reviewId):
-    try:
-        #resgata o review passsado pelo id
-        review=Review.objects.get(id=reviewId)
-    except Review.DoesNotExist:
-        return HttpResponseNotFound("Review não encontrado")
+    review=get_object_or_404(Review, id=reviewId)
+    #o autor ou um funcionário (moderação) podem apagar
+    if review.profile != request.user.profile and not is_staff(request.user):
+        messages.error(request, "Você não pode apagar esse review.")
+        return redirect('movie', movieId=review.movie.id)
 
     if request.method == 'POST':
-        #deleta usando o metodo do sql e redireciona para a pagina de perfil do cliente
+        movieId=review.movie.id
         review.delete()
-        return HttpResponseRedirect(reverse('perfilClient'))
+        messages.success(request, "Review apagado.")
+        return redirect('movie', movieId=movieId)
 
     context = {'review': review}
     return render(request, 'movies/deleteReview.html', context)
-
-def notifyNewMovie(movie):
-    #busca todos os usuários que estao com campo de receber notificaçoes ativado
-    users=Profile.objects.filter(receive_movie_notifications=True)
-
-    for user in users:
-        #percorre todos os usuários filtrados e passa no context o user em questao e o filme adicionado 
-        context={'user':user, 'movie': movie}
-        #renderiza o template HTML 'newMovieNotify.html' usando o context
-        #isso converte o template em uma string com o conteúdo HTML
-        htmlContent=render_to_string('movies/newMovieNotify.html', context)
-        
-        #remove todas as tags HTML do conteúdo gerado para obter o texto puro
-        textContent=strip_tags(htmlContent)
-
-        #cria uma nova instância de EmailMessage com os parâmetros definidos
-        email=EmailMessage(
-            #completa o subject do email
-            subject=f"Novo filme disponível: {movie.title}",
-            #conteúdo em texto puro (sem HTML)
-            body=textContent,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            #puxa o email do usuario que estamos percorrendo no for
-            to=[user.user.email]
-        )
-        #define que o corpo do email vai ser enviado como html
-        email.content_subtype='html'
-        email.send()
-        

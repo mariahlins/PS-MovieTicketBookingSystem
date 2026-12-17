@@ -27,14 +27,35 @@ Este projeto é um Sistema de Reserva de Ingressos de Cinema abrangente desenvol
 
 ## Design Patterns
 
-### Template Method - Reserva de Ticket
-O padrão Template Method é utilizado no processo de reserva de tickets, onde temos uma estrutura genérica que define a sequência de etapas para realizar a reserva, mas permite que subclasses especifiquem a implementação de alguns passos específicos. Por exemplo, o processo de reserva envolve várias etapas como a seleção de assentos, verificação de disponibilidade e confirmação.
+### Template Method - Reserva de Ticket (`tickets/reservation.py`)
+`TicketReservationTemplate.process()` fixa a sequência da reserva: libera reservas vencidas, valida o
+formulário, trava o assento no banco (`select_for_update`, evitando que duas pessoas reservem o mesmo
+lugar), confere disponibilidade, define tipo de ingresso e cupom, reserva e segue para o pagamento.
+As subclasses (`DefaultTicketReservation`) implementam as etapas variáveis: `get_ticket_type`,
+`get_coupon`, `reserve_ticket` e o gancho `after_reservation`.
 
-### Strategy - Método de Pagamento
-O padrão Strategy é aplicado no processamento de pagamentos, onde diferentes métodos de pagamento (como cartão de crédito, PIX, etc.) são implementados como estratégias intercambiáveis. Cada método de pagamento é encapsulado em uma classe separada que implementa uma interface comum de pagamento. Dessa forma, o sistema permite que o usuário escolha seu método de pagamento preferido, e o processamento é delegado à classe correspondente, garantindo flexibilidade e expansão para novos métodos de pagamento sem modificar o código principal de reserva.
+### Strategy - Método de Pagamento (`tickets/payments.py`)
+Cada forma de pagamento (carteira, cartão de crédito, cartão de débito, PIX) é uma estratégia com a
+mesma interface `pay()`. A view só escolhe a estratégia pelo código enviado; uma forma nova é uma classe
+nova registrada em `PAYMENT_STRATEGIES`. Cartões e PIX são simulados (não há gateway real).
 
-### Observer - Notificação de compra de ticket
-O padrão observer é utilizado no processo de reserva de tickets, mais especificamente na confirmação de pagamento do ticket. Após a reserva e pagamento efetuados com sucesso, há um update de evento e um email é enviado para o email cadastrado no perfil do cliente.
+### Observer - Notificação de compra de ticket (`tickets/observers.py`)
+Depois que o pagamento é gravado (`transaction.on_commit`), o `Subject` avisa os observadores
+registrados. O `TicketEmailObserver` envia o e-mail de confirmação com o QR code do ingresso. Uma falha
+de e-mail é registrada no log e não desfaz o pagamento.
+
+## Regras de negócio
+
+- O preço é sempre calculado a partir do preço da sessão: Normal 100%, Meia 50%, Idoso 60%, e o cupom
+  (%) é aplicado em cima disso.
+- Uma reserva não paga segura o assento por `TICKET_RESERVATION_MINUTES` (padrão 10 min); depois o
+  assento volta a ficar livre.
+- Cancelar um ingresso pago devolve o valor para a carteira do cliente. Não é possível cancelar nem
+  comprar depois que a sessão começou.
+- Só o dono de um ingresso pago pode avaliar o filme (uma avaliação por filme).
+- Cartões: guardamos só os 4 últimos dígitos e a validade; o CVV nunca é pedido nem armazenado.
+- Perfis de acesso: cliente; funcionário (`is_staff`: cinemas, filmes, sessões e cupons);
+  administrador (`is_superuser`: também gerencia usuários).
 
 ## Instalação
 

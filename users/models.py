@@ -1,9 +1,12 @@
-from django.contrib.auth.models import User
-from django.db import models
-from django.core.exceptions import ValidationError
-from django.utils import timezone
 from decimal import Decimal
+
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
+
 from movies.models import Movie
+
 
 class Profile(models.Model):
     user=models.OneToOneField(User, on_delete=models.CASCADE)
@@ -14,7 +17,7 @@ class Profile(models.Model):
         super().clean()
         if self.birth_date and self.birth_date > timezone.now().date():
             raise ValidationError("Data de nascimento inválida")
-    
+
     def __str__(self):
         return f"{self.user.first_name} {self.user.username}: {self.user.email}"
 
@@ -26,57 +29,57 @@ class Wallet(models.Model):
     def add_balance(self, amount):
         if amount>0:
             self.balance+=amount
-            self.save()
+            self.save(update_fields=['balance'])
         else:
             raise ValueError("O valor para adicionar deve ser positivo.")
 
     def deduct_balance(self, amount):
-        if amount>0:
-            if self.balance>=amount:
-                self.balance-=amount
-                self.save()
-            else:
-                raise ValueError("Saldo insuficiente.")
-        else:
+        if amount<=0:
             raise ValueError("O valor para deduzir deve ser positivo.")
+        if self.balance<amount:
+            raise ValueError("Saldo insuficiente.")
+        self.balance-=amount
+        self.save(update_fields=['balance'])
 
     def __str__(self):
         return f"Wallet de {self.profile.user.username} - Saldo: {self.balance}"
 
-class CreditCard(models.Model):
-    wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name="credit_cards")
-    card_number = models.CharField(max_length=16)
-    card_holder = models.CharField(max_length=100)
-    expiration_date = models.DateField()
-    cvv = models.CharField(max_length=3)
+
+class PaymentCard(models.Model):
+    """Base dos cartões. Por segurança só guardamos os 4 últimos dígitos e nunca o CVV:
+    num sistema real o número completo ficaria com o gateway de pagamento (tokenização)."""
+    card_holder=models.CharField(max_length=100)
+    last4=models.CharField(max_length=4)
+    expiration_date=models.DateField()
+
+    class Meta:
+        abstract=True
+
+    @property
+    def is_expired(self):
+        return self.expiration_date < timezone.now().date()
+
+    @property
+    def masked_number(self):
+        return f"•••• {self.last4}"
+
+
+class CreditCard(PaymentCard):
+    wallet=models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name="credit_cards")
 
     def __str__(self):
-        return f"Cartão de Crédito - {self.card_holder} - Final {self.card_number[-4:]}"
+        return f"Cartão de Crédito - {self.card_holder} - Final {self.last4}"
 
-class DebitCard(models.Model):
-    wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name="debit_cards")
-    card_number = models.CharField(max_length=16)
-    card_holder = models.CharField(max_length=100)
-    expiration_date = models.DateField()
-    cvv = models.CharField(max_length=3)
+
+class DebitCard(PaymentCard):
+    wallet=models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name="debit_cards")
 
     def __str__(self):
-        return f"Cartão de Débito - {self.card_holder} - Final {self.card_number[-4:]}"
-    
+        return f"Cartão de Débito - {self.card_holder} - Final {self.last4}"
+
 
 class Review(models.Model):
-    RATE_CHOICES=[
-        (1,1),
-        (2,2),
-        (3,3),
-        (4,4),
-        (5,5),
-        (6,6),
-        (7,7),
-        (8,8),
-        (9,9),
-        (10,10),
-    ]
+    RATE_CHOICES=[(i, i) for i in range(1, 11)]
 
     profile=models.ForeignKey(Profile, on_delete=models.CASCADE)
     movie=models.ForeignKey(Movie, on_delete=models.CASCADE)

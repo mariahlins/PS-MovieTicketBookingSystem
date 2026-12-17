@@ -1,12 +1,11 @@
 {% extends 'cinemas/base.html' %}
 {% block content %}
-
-<h1>Recarregar Saldo via PIX</h1>
-<form method="post">
-  {% csrf_token %}
-  <label for="amount">Valor:</label>
-  <input type="number" name="amount" step="0.01" required>
-  
-  <button type="submit">Recarregar</button>
-</form>
+<div class="container" style="max-width: 420px; color: aliceblue;">
+  <h1>Recarregar saldo via PIX</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Recarregar</button>
+  </form>
+</div>
 {% endblock content %}

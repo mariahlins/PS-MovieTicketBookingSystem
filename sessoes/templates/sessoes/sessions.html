@@ -2,31 +2,54 @@
 
 {% block content %}
 
-<h2 style="text-align: center; color:ghostwhite; font-family: 'Lexend', sans-serif;">Todas as sessoes</h2>
+<h2 style="text-align: center; color:ghostwhite; font-family: 'Lexend', sans-serif;">
+    {% if show_past %}Todas as sessões{% else %}Próximas sessões{% endif %}
+</h2>
+
+<form method="get" class="d-flex justify-content-center gap-2 my-3">
+    <select name="filme" class="form-select form-select-sm" style="max-width: 260px;" onchange="this.form.submit()">
+        <option value="">Todos os filmes</option>
+        {% for m in movies %}
+        <option value="{{ m.id }}" {% if movie_id == m.id|stringformat:"s" %}selected{% endif %}>{{ m.title }}</option>
+        {% endfor %}
+    </select>
+    {% if user.is_staff or user.is_superuser %}
+        {% if show_past %}
+        <a class="btn btn-sm btn-outline-light" href="?">Só próximas</a>
+        {% else %}
+        <input type="hidden" name="passadas" value="1"><button class="btn btn-sm btn-outline-light">Incluir passadas</button>
+        {% endif %}
+    {% endif %}
+</form>
 
 <div class="container">
     <div class="card-container" style="padding-top: 15px;">
         {% for session in sessions %}
         <div class="card" style="width: 350px;">
             <h2 style="padding-bottom: 15px;">{{ session.movie.title }}</h2>
-            <h5>{{ session.cinema }}</h5>
-            <h5>{{ session.date }}  |  {{ session.hour }}</h5>
+            <h5>{{ session.cinema }} · Sala {{ session.room.roomNumber|default:"-" }}</h5>
+            <h5>{{ session.date|date:"D, d/m/Y" }}  |  {{ session.hour }}</h5>
+            <h5>R$ {{ session.price }} · {{ session.available_seats }} lugares livres</h5>
+            {% if session.has_started %}
+            <h3 style="padding-top: 10px;"><a href="{% url 'tickets' session.id %}">Ver assentos</a> <small>(encerrada)</small></h3>
+            {% else %}
             <h3 style="padding-top: 10px;"><a href="{% url 'tickets' session.id %}" style="padding-bottom: 15px;">Comprar ticket</a></h3>
-            {% if user.is_superuser %}
-            <h3 style="padding-top:15px;"><a href="{% url 'edit_session_step1' session.id %}" style="color: rgb(94, 2, 41);">Editar sessao</a></h3>
-            <h3 style="padding-top: 5px;"><a href="{% url 'deleteSession' session.id %}" style="color: rgb(88, 3, 39);">Deletar sessao</a></h3>
+            {% endif %}
+            {% if user.is_staff or user.is_superuser %}
+            <h3 style="padding-top:15px;"><a href="{% url 'edit_session_step1' session.id %}" style="color: rgb(94, 2, 41);">Editar sessão</a></h3>
+            <h3 style="padding-top: 5px;"><a href="{% url 'deleteSession' session.id %}" style="color: rgb(88, 3, 39);">Deletar sessão</a></h3>
             {% endif %}
         </div>
         {% empty %}
         <div class="card">
-            <p>Não há sessoes registradas</p>
+            <p>Não há sessões disponíveis.</p>
         </div>
         {% endfor %}
     </div>
 </div>
 
-{% if user.is_superuser %}
-    <a class="menu2" href="{% url 'new_session_step1' %}">Adicionar nova sessao</a>
+{% if user.is_staff or user.is_superuser %}
+    <a class="menu2" href="{% url 'new_session_step1' %}">Adicionar nova sessão</a>
 {% endif %}
 
 {% endblock %}

@@ -1,17 +1,23 @@
 {% extends 'cinemas/base.html' %}
 
 {% block content %}
-<h1 style="color: aliceblue;">Confirmar Reserva do Ingresso</h1>
-<div class="container">
-    <div class="card">
-        <h2>{{ ticket.session.movie.title }}</h2>
-        <p>Data: {{ ticket.session.date }}</p>
-        <p>Assento: {{ ticket.seatNumber }}</p>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary">Comprar ingresso</button>
-        </form>
+<div class="container" style="max-width: 520px; color: aliceblue;">
+    <h1>Reservar ingresso</h1>
+    <div class="card" style="color: #222;">
+        <div class="card-body">
+            <h2>{{ ticket.session.movie.title }}</h2>
+            <p>{{ ticket.session.cinema }} · {{ ticket.session.date|date:"d/m/Y" }} às {{ ticket.session.hour }}</p>
+            <p><strong>Assento {{ ticket.seatNumber }}</strong></p>
+            <ul>
+                {% for label, price in prices %}<li>{{ label }}: R$ {{ price }}</li>{% endfor %}
+            </ul>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Reservar e ir para o pagamento</button>
+                <a href="{% url 'tickets' ticket.session.id %}" class="btn btn-link">Escolher outro assento</a>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -1,29 +1,49 @@
 {% extends 'cinemas/base.html' %}
 {% block content %}
+<div class="container" style="color: aliceblue;">
+  <h1>Minha carteira</h1>
+  <p>Saldo: <strong>R$ {{ wallet.balance }}</strong></p>
+  <a href="{% url 'recharge' %}" class="btn btn-success btn-sm">Recarregar saldo</a>
 
-<h1 style="color: aliceblue;">Detalhes da Wallet</h1>
-<p style="color: aliceblue;">Saldo: R$ {{ wallet.balance }}</p>
+  <h2 class="mt-4">Cartões de crédito</h2>
+  <ul>
+    {% for card in credit_cards %}
+      <li>
+        {{ card.card_holder }} — {{ card.masked_number }} — validade {{ card.expiration_date|date:"m/Y" }}
+        {% if card.is_expired %}<span style="color: crimson;">(vencido)</span>{% endif %}
+        <form method="post" action="{% url 'removeCard' 'credito' card.id %}" style="display:inline;">
+          {% csrf_token %}<button class="btn btn-link btn-sm" style="color: crimson;">remover</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>Sem cartões de crédito cadastrados.</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'addCreditCard' %}" style="color: aliceblue;">+ cartão de crédito</a>
 
-<h2>Cartões de Crédito</h2>
-<ul>
-  {% for card in credit_cards %}
-    <li>{{ card.card_holder }} - Final {{ card.card_number }}</li>
-  {% empty %}
-    <li>Sem cartões de crédito cadastrados.</li>
-  {% endfor %}
-</ul>
+  <h2 class="mt-4">Cartões de débito</h2>
+  <ul>
+    {% for card in debit_cards %}
+      <li>
+        {{ card.card_holder }} — {{ card.masked_number }} — validade {{ card.expiration_date|date:"m/Y" }}
+        {% if card.is_expired %}<span style="color: crimson;">(vencido)</span>{% endif %}
+        <form method="post" action="{% url 'removeCard' 'debito' card.id %}" style="display:inline;">
+          {% csrf_token %}<button class="btn btn-link btn-sm" style="color: crimson;">remover</button>
+        </form>
+      </li>
+    {% empty %}
+      <li>Sem cartões de débito cadastrados.</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'addDebitCard' %}" style="color: aliceblue;">+ cartão de débito</a>
 
-<h2>Cartões de Débito</h2>
-<ul>
-  {% for card in debit_cards %}
-    <li>{{ card.card_holder }} - Final {{ card.card_number }}</li>
-  {% empty %}
-    <li>Sem cartões de débito cadastrados.</li>
-  {% endfor %}
-</ul>
-<a href="{% url 'addCreditCard' %}" style="color: aliceblue;">credito</a>
-<a href="{% url 'addDebitCard' %}" style="color: aliceblue;">debito</a>
-
-<a href="{% url 'recharge' %}">Recarregar Saldo</a>
-
+  <h2 class="mt-4">Movimentações recentes</h2>
+  <ul>
+    {% for p in payments %}
+      <li>{{ p.createdAt|date:"d/m/Y H:i" }} — {{ p.get_kind_display }} — {{ p.get_payMethod_display }} — R$ {{ p.amount }} ({{ p.get_status_display }})</li>
+    {% empty %}
+      <li>Nenhuma movimentação.</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endblock content %}

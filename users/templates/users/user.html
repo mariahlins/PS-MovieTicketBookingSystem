@@ -1,13 +1,14 @@
 {% extends 'cinemas/base.html' %}
 {% block content %}
 
-<div class="container">
-    <a href="{% url 'registerStaff' %}" style="color: azure;">Register Staff</a>
+<div class="container" style="color: aliceblue;">
+    <a href="{% url 'registerStaff' %}" style="color: azure;">Registrar funcionário</a>
     <ul style="display: grid;">
-        {% for user in users %}
+        {% for p in users %}
         <li>
-            {{user}}
-            <a href="{% url 'editStaff' user.id %}">editar usuário</a>
+            {{ p }}
+            {% if p.user.is_superuser %}<strong>[admin]</strong>{% elif p.user.is_staff %}<strong>[staff]</strong>{% endif %}
+            <a href="{% url 'editStaff' p.id %}">editar usuário</a>
         </li>
         {% endfor %}
     </ul>
