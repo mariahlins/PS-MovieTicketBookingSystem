@@ -1,23 +1,24 @@
-# Movie Ticket Booking System
+# CinePass · Movie Ticket Booking System
 
-## Project Overview
-Este projeto é um Sistema de Reserva de Ingressos de Cinema abrangente desenvolvido como projeto para matéria de Projeto de Software. O sistema permite que os usuários naveguem por filmes, selecionem assentos e comprem ingressos online, junto com recursos adicionais como avaliações, descontos.
+![Testes](https://github.com/mariahlins/PS-MovieTicketBookingSystem/actions/workflows/tests.yml/badge.svg)
 
-## Features
+## Visão geral
+Este projeto é um Sistema de Reserva de Ingressos de Cinema abrangente desenvolvido como projeto para matéria de Projeto de Software. O sistema permite que os usuários naveguem por f## Funcionalidades
 
-### 1. User Account Management
+| # | Funcionalidade | Como está no sistema |
+|---|---|---|
+| 1 | Contas de usuário | Cadastro com validação de senha, perfil editável, papéis cliente / funcionário / administrador |
+| 2 | Cinemas e filmes | CRUD de cinemas, salas e filmes; busca por título/diretor e filtro por gênero; página inicial com filmes em cartaz |
+| 3 | Disponibilidade de assentos | Mapa de assentos da sessão (livre / ocupado / seu), com reservas vencidas liberadas automaticamente |
+| 4 | Pagamento | Carteira, cartão de crédito, cartão de débito e PIX (simulados), com histórico de movimentações |
+| 5 | Histórico e cancelamento | Ingressos ativos, histórico e cancelados; cancelar ingresso pago reembolsa a carteira |
+| 6 | Promoções e descontos | Meia-entrada, idoso e cupons com validade |
+| 7 | Ingresso no celular | Página do ingresso com QR code |
+| 8 | Notificações | E-mail de confirmação com QR code e aviso de filme novo (opcional por usuário) |
+| 9 | Avaliações | Nota de 1 a 10 e comentário, só para quem tem ingresso pago; média exibida no filme |
+| 10 | Escolha de assento e compra | Reserva com tipo de ingresso e cupom, travando o assento até o pagamento |
 
-### 2. Cinema and Movie Listings
-
-### 3. Real-Time Seat Availability
-
-### 4. Payment Processing
-
-### 5. Booking History and Cancellations
-
-### 6. Promotions and Discounts
-
-### 7. Mobile Ticketing
+cketing
 
 ### 8. Notification and Alerts
 
@@ -71,12 +72,16 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # Windows: copy .env.example .env
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo       # opcional: dados de exemplo
 python manage.py runserver
 ```
 
-Acesse http://localhost:8000. Entre com o superusuário para gerenciar cinemas, filmes,
-sessões e cupons, ou crie uma conta comum para comprar ingressos.
+Acesse http://localhost:8000.
+
+O `seed_demo` cria 5 filmes, 2 cinemas, sessões para os próximos 7 dias, o cupom `BEMVINDO10` e três
+contas com a senha `cinepass123`: `admin` (administrador), `funcionario` (staff) e `cliente` (com R$ 100
+na carteira). São contas só para demonstração: não use em produção. Sem o seed, crie um administrador
+com `python manage.py createsuperuser`.
 
 ### Configuração (`.env`)
 
