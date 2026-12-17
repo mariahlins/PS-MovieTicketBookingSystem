@@ -20,3 +20,4 @@ media/
 .idea/
 .DS_Store
 Thumbs.db
+db.backup-*.sqlite3
