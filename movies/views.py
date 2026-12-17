@@ -1,7 +1,7 @@
 from users.decorators import is_staff, staff_required
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
-from django.db.models import Avg
+from django.db.models import Avg, Q
 
 from sessoes.models import Session
 
@@ -17,7 +17,24 @@ from django.db import IntegrityError
 #listar todos os filmes cadastrados
 def movies(request):
     movies=Movie.objects.order_by('title')
-    context={'movies':movies}
+
+    #busca por título/diretor e filtro por gênero (?q=...&genero=...)
+    query=request.GET.get('q', '').strip()
+    genre=request.GET.get('genero', '')
+    if query:
+        movies=movies.filter(Q(title__icontains=query) | Q(director__icontains=query))
+    if genre and genre!='None':
+        movies=movies.filter(Q(genre1=genre) | Q(genre2=genre))
+    if request.GET.get('em_cartaz')=='1':
+        movies=movies.filter(session__in=Session.objects.upcoming()).distinct()
+
+    context={
+        'movies':movies,
+        'query':query,
+        'genre':genre,
+        'genres':[g for g in Movie.GENRES if g[0]!='None'],
+        'only_showing':request.GET.get('em_cartaz')=='1',
+    }
     return render(request, 'movies/movies.html', context)
 
 #resgatar apenas um filmes especifico passado no request

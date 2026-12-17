@@ -8,14 +8,29 @@
         <div class="movie-info">
             <h3 style="color: aliceblue;">{{movie.title}} ({{movie.year}})</h3>
             <h5>{{movie.plot}}</h5>
-            <h5>{{movie.duration}} minㅤㅤ|ㅤㅤ{{movie.genre1}} </h5>
+            <h5>{{movie.duration}} minㅤㅤ|ㅤㅤ{{movie.get_genre1_display}}{% if movie.genre2 and movie.genre2 != 'None' %} / {{ movie.get_genre2_display }}{% endif %}ㅤㅤ|ㅤㅤ{{ movie.director }}</h5>
+            {% if average %}<h5 style="color: aliceblue;">Nota do público: {{ average|floatformat:1 }}/10 ({{ reviews|length }} avaliaç{{ reviews|length|pluralize:"ão,ões" }})</h5>{% endif %}
+            {% if movie.trailer_url %}
             <div style="display: flex; justify-content: center;">
-                <button onclick="window.location.href='{{ movie.trailer_url }}'" style="font-weight: bold;">
-                    Watch Trailerㅤ<i class="fas fa-play" style="margin-right: 8px;"></i> 
-                </button>
+                <a href="{{ movie.trailer_url }}" target="_blank" rel="noopener" class="btn btn-light" style="font-weight: bold;">
+                    Ver trailerㅤ<i class="fas fa-play" style="margin-right: 8px;"></i>
+                </a>
             </div>
+            {% endif %}
+
+            <h4 style="color: aliceblue; margin-top: 20px;">Próximas sessões</h4>
+            {% for s in sessions %}
+                <p style="color: aliceblue; margin: 0;">
+                    {{ s.date|date:"D, d/m" }} às {{ s.hour }} · {{ s.cinema.cinemaName }} ·
+                    <a href="{% url 'tickets' s.id %}" style="color: #df217d;">escolher assento</a>
+                </p>
+            {% empty %}
+                <p style="color: aliceblue;">Nenhuma sessão marcada.</p>
+            {% endfor %}
+
             {% if user.is_superuser or user.is_staff %}
-            <a class="menu2" href="{% url 'deleteMovie' movie.id %}">delete movie</a>
+            <a class="menu2" href="{% url 'editMovie' movie.id %}">editar filme</a>
+            <a class="menu2" href="{% url 'deleteMovie' movie.id %}">apagar filme</a>
             {% endif %}
         </div>
     </div>

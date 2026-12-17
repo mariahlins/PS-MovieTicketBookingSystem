@@ -86,3 +86,29 @@ class ReviewTest(TestCase):
         Review.objects.create(profile=self.bia.profile, movie=self.movie, rate=6, comment='ok')
         resp=self.client.get(reverse('movie', args=[self.movie.id]))
         self.assertEqual(resp.context['average'], 7)
+
+
+class MovieSearchTest(TestCase):
+
+    def setUp(self):
+        self.drama=Movie.objects.create(**MOVIE_DATA)
+        self.acao=Movie.objects.create(**{**MOVIE_DATA, 'title': 'Explosão', 'genre1': 'Action', 'director': 'Fulano'})
+        self.misto=Movie.objects.create(**{**MOVIE_DATA, 'title': 'Misto', 'genre1': 'Comedy', 'genre2': 'Action'})
+
+    def _titles(self, params):
+        resp=self.client.get(reverse('movies'), params)
+        return sorted(m.title for m in resp.context['movies'])
+
+    def test_busca_por_titulo_e_diretor(self):
+        self.assertEqual(self._titles({'q': 'explo'}), ['Explosão'])
+        self.assertEqual(self._titles({'q': 'fulano'}), ['Explosão'])
+
+    def test_filtro_por_genero_inclui_genero_secundario(self):
+        self.assertEqual(self._titles({'genero': 'Action'}), ['Explosão', 'Misto'])
+
+    def test_so_em_cartaz(self):
+        cinema=Cinema.objects.create(cinemaName='Cine', state="AL", city="Maceió", rooms=1)
+        room=Room.objects.create(cinema=cinema, roomNumber=1, seats=3)
+        Session.objects.create(movie=self.acao, cinema=cinema, room=room,
+                               date=timezone.localdate() + timedelta(days=1), hour='19:00', price=Decimal('20'))
+        self.assertEqual(self._titles({'em_cartaz': '1'}), ['Explosão'])
