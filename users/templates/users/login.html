@@ -1,18 +1,33 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Entrar · CinePass{% endblock %}
+
 {% block content %}
-
-<div class="login-container">
-    <div class="login-box">
-        <div class="loginform">
-            <form action="{% url 'login' %}" method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="login-btn">Enter</button><br>
-                <input type="hidden" name="next" value="{% url 'index' %}" />
-            </form>
-            <span class="span">Dont have an account? <a href="{% url 'register' %}">Sign up</a></span>
+<div class="container auth-wrap py-5">
+  <div class="card panel mx-auto w-100" style="max-width: 420px;">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="display-6 text-primary"><i class="bi bi-film"></i></div>
+        <h1 class="h3 fw-bold">Entrar</h1>
+        <p class="text-secondary">Bom te ver de novo.</p>
+      </div>
+      <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="alert alert-danger py-2">Usuário ou senha incorretos.</div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Usuário</label>
+          <input type="text" name="username" id="id_username" class="form-control form-control-lg" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
         </div>
+        <div class="mb-4">
+          <label class="form-label" for="id_password">Senha</label>
+          <input type="password" name="password" id="id_password" class="form-control form-control-lg" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next|default:'' }}">
+        <button type="submit" class="btn btn-primary w-100 btn-lg">Entrar</button>
+      </form>
+      <p class="text-center text-secondary mt-4 mb-0">Não tem conta? <a href="{% url 'register' %}">Criar conta</a></p>
     </div>
+  </div>
 </div>
-
 {% endblock content %}

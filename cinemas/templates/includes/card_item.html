@@ -1,0 +1,12 @@
+<div class="d-flex align-items-center gap-3 py-2 border-top">
+  <i class="bi bi-credit-card-2-front fs-4 text-secondary"></i>
+  <div class="flex-grow-1">
+    <div class="fw-semibold">{{ card.masked_number }}</div>
+    <div class="small text-secondary">{{ card.card_holder }} · validade {{ card.expiration_date|date:"m/Y" }}
+      {% if card.is_expired %}<span class="badge text-bg-danger ms-1">vencido</span>{% endif %}</div>
+  </div>
+  <form method="post" action="{% url 'removeCard' kind card.id %}">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-outline-danger" title="Remover cartão"><i class="bi bi-trash"></i></button>
+  </form>
+</div>

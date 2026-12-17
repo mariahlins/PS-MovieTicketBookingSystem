@@ -259,3 +259,15 @@ h1, h2, h3, h4, h5, .brand, .navbar, .btn { font-family: "Lexend", sans-serif; }
   font-weight: 600;
 }
 .min-w-0 { min-width: 0; }
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--cp-primary);
+  --bs-nav-link-color: var(--cp-muted);
+  --bs-nav-link-hover-color: #fff;
+}
+.pagination { --bs-pagination-active-bg: var(--cp-primary); --bs-pagination-active-border-color: var(--cp-primary); }
+.form-control, .form-select { background-color: var(--cp-surface-2); }
+.form-control:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--cp-surface-2) inset;
+  -webkit-text-fill-color: var(--cp-text);
+}

@@ -1,0 +1,16 @@
+<div class="panel p-3 mb-3">
+  <div class="text-secondary small mb-1">Sessão</div>
+  <div class="fw-semibold fs-5">{{ ticket.session.movie.title }}</div>
+  <div class="text-secondary small">
+    {{ ticket.session.date|date:"l, d/m" }} às {{ ticket.session.hour }}<br>
+    {{ ticket.session.cinema.cinemaName }} · Sala {{ ticket.session.room.roomNumber|default:"-" }}
+  </div>
+  <hr>
+  <div class="d-flex justify-content-between"><span class="text-secondary">Assento</span><span class="fw-semibold">{{ ticket.seatNumber }}</span></div>
+  {% if ticket.is_reserved %}
+  <div class="d-flex justify-content-between"><span class="text-secondary">Ingresso</span><span>{{ ticket.get_ticketType_display }}</span></div>
+  {% if ticket.coupon %}<div class="d-flex justify-content-between"><span class="text-secondary">Cupom</span><span>{{ ticket.coupon.code }} (−{{ ticket.coupon.discount|floatformat:0 }}%)</span></div>{% endif %}
+  <hr>
+  <div class="d-flex justify-content-between align-items-center"><span class="text-secondary">Total</span><span class="stat fs-3">R$ {{ ticket.price }}</span></div>
+  {% endif %}
+</div>

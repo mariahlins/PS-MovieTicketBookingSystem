@@ -1,14 +1,7 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-<div class="container" style="max-width: 480px; color: aliceblue;">
-  <h1>{{ title }}</h1>
-  <p><small>Por segurança guardamos só os 4 últimos dígitos. O CVV nunca é armazenado.</small></p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Adicionar cartão</button>
-    <a href="{% url 'walletDetail' %}" class="btn btn-link">Voltar</a>
-  </form>
-</div>
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}{{ title }} · CinePass{% endblock %}
+{% block width %}520px{% endblock %}
+{% block heading %}<i class="bi bi-credit-card text-primary"></i> {{ title }}{% endblock %}
+{% block subtitle %}Por segurança guardamos só os 4 últimos dígitos. O CVV nunca é pedido nem armazenado.{% endblock %}
+{% block submit_label %}Adicionar cartão{% endblock %}
+{% block cancel_url %}{% url 'walletDetail' %}{% endblock %}

@@ -1,12 +1,6 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-<p>Você está comentando o filme</p>
-    <form action="{% url 'newReview' ticket.id %}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Adicionar</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Avaliar {{ movie.title }} · CinePass{% endblock %}
+{% block heading %}<i class="bi bi-star text-primary"></i> Avaliar {{ movie.title }}{% endblock %}
+{% block subtitle %}Dê uma nota de 1 a 10 e conte o que achou.{% endblock %}
+{% block submit_label %}Publicar avaliação{% endblock %}
+{% block cancel_url %}{% url 'movie' movie.id %}{% endblock %}

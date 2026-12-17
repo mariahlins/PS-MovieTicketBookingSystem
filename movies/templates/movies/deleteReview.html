@@ -1,12 +1,3 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-<form action="{% url 'deleteReview' review.id %}" method='post'>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button name="submit">Salvar</button>
-    <a href="{% url 'perfilClient' %}">Cancelar</a>
-</form>
-
-{% endblock %}
+{% extends 'cinemas/confirm_delete.html' %}
+{% block what %}a avaliação de {{ review.profile.user.username }} sobre "{{ review.movie.title }}"{% endblock %}
+{% block cancel_url %}{% url 'movie' review.movie.id %}{% endblock %}

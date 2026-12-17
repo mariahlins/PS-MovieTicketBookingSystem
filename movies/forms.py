@@ -10,11 +10,19 @@ class MovieForm(forms.ModelForm):
         widgets = {
             'plot': forms.Textarea(attrs={'rows': 4}),
         }
+        labels = {
+            'title': 'Título', 'plot': 'Sinopse', 'duration': 'Duração (min)', 'year': 'Ano',
+            'genre1': 'Gênero principal', 'genre2': 'Gênero secundário', 'director': 'Direção',
+            'country': 'País', 'poster': 'URL do pôster', 'rating': 'Classificação indicativa (anos, 0 = livre)',
+            'trailer_url': 'URL do trailer',
+        }
 
 class ReviewForm(forms.ModelForm):
     class Meta:
         model=Review
-        fields=['comment','rate']
+        fields=['rate','comment']
+        labels={'rate':'Nota (1 a 10)','comment':'Comentário'}
+        widgets={'comment': forms.Textarea(attrs={'rows': 4, 'maxlength': 500})}
 
     def __init__(self, *args, **kwargs):
         self.movie = kwargs.pop('movie', None)

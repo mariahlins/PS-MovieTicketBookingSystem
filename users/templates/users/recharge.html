@@ -1,11 +1,7 @@
-{% extends 'cinemas/base.html' %}
-{% block content %}
-<div class="container" style="max-width: 420px; color: aliceblue;">
-  <h1>Recarregar saldo via PIX</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-success">Recarregar</button>
-  </form>
-</div>
-{% endblock content %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Recarregar saldo · CinePass{% endblock %}
+{% block width %}480px{% endblock %}
+{% block heading %}<i class="bi bi-plus-circle text-primary"></i> Recarregar saldo{% endblock %}
+{% block subtitle %}Recarga via PIX simulado: o valor entra na hora. Saldo atual: R$ {{ user.profile.wallet.balance }}.{% endblock %}
+{% block submit_label %}Recarregar{% endblock %}
+{% block cancel_url %}{% url 'walletDetail' %}{% endblock %}

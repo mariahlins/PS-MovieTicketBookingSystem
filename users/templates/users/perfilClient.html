@@ -1,34 +1,47 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Minha conta · CinePass{% endblock %}
+
 {% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Olá, {{ user.first_name|default:user.username }}!</h1>
+    <p class="text-secondary mb-0">{{ user.email }}</p>
+  </div>
 
-<div class="perfil">
-    <div class="submenu">
-        <h1>Profile</h1>
-        <button class="buttonperfil">
-            <a href="{% url 'editProfile' %}">Editar Perfil</a>
-        </button>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a href="{% url 'walletDetail' %}" class="card panel h-100 text-decoration-none">
+        <div class="card-body">
+          <div class="text-secondary small"><i class="bi bi-wallet2"></i> Saldo da carteira</div>
+          <div class="stat">R$ {{ user.profile.wallet.balance }}</div>
+          <span class="small">Ver carteira <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
     </div>
-    <div class="submenu">
-        <h1>Tickets</h1>
-        <button class="buttonperfil">
-            <a href="{% url 'activeTickets' %}">Tickets ativos</a><br>
-        </button>
-        <button class="buttonperfil">
-            <a href="{% url 'ticketHistory' %}">Histórico</a><br>
-        </button>
-        <button class="buttonperfil">
-            <a href="{% url 'cancelledTicket' %}">Tickets Cancelados</a>
-        </button>
+    <div class="col-md-4">
+      <a href="{% url 'activeTickets' %}" class="card panel h-100 text-decoration-none">
+        <div class="card-body">
+          <div class="text-secondary small"><i class="bi bi-ticket-detailed"></i> Ingressos</div>
+          <div class="stat"><i class="bi bi-qr-code"></i></div>
+          <span class="small">Meus ingressos <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
     </div>
-    <div class="submenu">
-        <h1>Wallet</h1>
-        <button class="buttonperfil">
-            <a href="{% url 'walletDetail' %}">Carteira</a><br>
-        </button>
-        <button class="buttonperfil">
-            <a href="{% url 'recharge' %}">Recarregar Saldo</a>
-        </button>
+    <div class="col-md-4">
+      <a href="{% url 'editProfile' %}" class="card panel h-100 text-decoration-none">
+        <div class="card-body">
+          <div class="text-secondary small"><i class="bi bi-person-gear"></i> Perfil</div>
+          <div class="stat"><i class="bi bi-pencil-square"></i></div>
+          <span class="small">Editar dados e notificações <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
     </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-light" href="{% url 'recharge' %}"><i class="bi bi-plus-circle"></i> Recarregar saldo</a>
+    <a class="btn btn-outline-light" href="{% url 'ticketHistory' %}"><i class="bi bi-clock-history"></i> Histórico</a>
+    <a class="btn btn-outline-light" href="{% url 'cancelledTicket' %}"><i class="bi bi-x-circle"></i> Cancelados</a>
+  </div>
 </div>
-
 {% endblock content %}

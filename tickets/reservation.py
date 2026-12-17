@@ -67,7 +67,7 @@ class TicketReservationTemplate(ABC):
         return None
 
     def price_table(self, ticket):
-        return [(label, ticket.calculate_price(key)) for key, label in Ticket.TICKET_TYPES]
+        return [(key, label, ticket.calculate_price(key)) for key, label in Ticket.TICKET_TYPES]
 
     # ---------- etapas que as subclasses definem ----------
 

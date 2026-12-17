@@ -1,0 +1,38 @@
+{% comment %}Um ingresso na lista. Recebe `ticket` (Ticket ou TicketCancelled) e `cancelled` (bool).{% endcomment %}
+<div class="ticket mb-3 {% if cancelled or ticket.session.has_started %}ticket-muted{% endif %}">
+  <div class="ticket-stub">
+    <div class="day">{{ ticket.session.date|date:"d" }}</div>
+    <div class="month">{{ ticket.session.date|date:"M" }}</div>
+    <div class="hour">{{ ticket.session.hour }}</div>
+  </div>
+  <div class="ticket-body d-flex flex-wrap gap-3 justify-content-between align-items-center">
+    <div class="min-w-0">
+      <div class="fw-semibold fs-5 text-truncate">{{ ticket.session.movie.title }}</div>
+      <div class="small text-secondary">
+        {{ ticket.session.cinema.cinemaName }} · Assento {{ ticket.seatNumber }} · {{ ticket.get_ticketType_display }} · R$ {{ ticket.price }}
+      </div>
+      <div class="mt-1">
+        {% if cancelled %}
+          <span class="badge text-bg-secondary">Cancelado em {{ ticket.cancelledAt|date:"d/m H:i" }}</span>
+          {% if ticket.refunded %}<span class="badge text-bg-success">R$ {{ ticket.refunded }} reembolsados</span>{% endif %}
+        {% elif ticket.paid %}
+          <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Pago</span>
+          {% if ticket.session.has_started %}<span class="badge text-bg-secondary">Sessão realizada</span>{% endif %}
+        {% elif ticket.status == 'PENDING' %}
+          <span class="badge text-bg-warning">Aguardando pagamento{% if ticket.expires_at %} até {{ ticket.expires_at|time:"H:i" }}{% endif %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if not cancelled %}
+    <div class="d-flex gap-2 flex-wrap">
+      {% if ticket.paid %}
+        <a href="{% url 'ticketDetail' ticket.id %}" class="btn btn-sm btn-primary"><i class="bi bi-qr-code"></i> Ver ingresso</a>
+        <a href="{% url 'newReview' ticket.id %}" class="btn btn-sm btn-outline-light"><i class="bi bi-star"></i> Avaliar</a>
+      {% elif ticket.status == 'PENDING' %}
+        <a href="{% url 'payTicket' ticket.id %}" class="btn btn-sm btn-primary">Pagar</a>
+        <form action="{% url 'cancelTicket' ticket.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Cancelar</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>

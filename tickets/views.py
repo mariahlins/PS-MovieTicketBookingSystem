@@ -40,7 +40,9 @@ def ticketHistory(request):
 def activeTickets(request):
     Ticket.release_expired()
     active_tickets=(
-        Ticket.objects.filter(user=request.user.profile, status__in=['PENDING', 'DONE'])
+        #só ingressos de sessões que ainda não começaram; o resto fica no histórico
+        Ticket.objects.filter(user=request.user.profile, status__in=['PENDING', 'DONE'],
+                              session__in=Session.objects.upcoming())
         .select_related('session__movie', 'session__cinema')
         .order_by('session__date', 'session__hour')
     )

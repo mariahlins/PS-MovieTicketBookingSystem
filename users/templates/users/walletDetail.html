@@ -1,49 +1,60 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Carteira · CinePass{% endblock %}
+
 {% block content %}
-<div class="container" style="color: aliceblue;">
-  <h1>Minha carteira</h1>
-  <p>Saldo: <strong>R$ {{ wallet.balance }}</strong></p>
-  <a href="{% url 'recharge' %}" class="btn btn-success btn-sm">Recarregar saldo</a>
+<div class="container">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <p class="text-secondary mb-1"><i class="bi bi-wallet2"></i> Saldo disponível</p>
+      <h1 class="display-5 fw-bold mb-0">R$ {{ wallet.balance }}</h1>
+    </div>
+    <a href="{% url 'recharge' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Recarregar</a>
+  </div>
 
-  <h2 class="mt-4">Cartões de crédito</h2>
-  <ul>
-    {% for card in credit_cards %}
-      <li>
-        {{ card.card_holder }} — {{ card.masked_number }} — validade {{ card.expiration_date|date:"m/Y" }}
-        {% if card.is_expired %}<span style="color: crimson;">(vencido)</span>{% endif %}
-        <form method="post" action="{% url 'removeCard' 'credito' card.id %}" style="display:inline;">
-          {% csrf_token %}<button class="btn btn-link btn-sm" style="color: crimson;">remover</button>
-        </form>
-      </li>
-    {% empty %}
-      <li>Sem cartões de crédito cadastrados.</li>
-    {% endfor %}
-  </ul>
-  <a href="{% url 'addCreditCard' %}" style="color: aliceblue;">+ cartão de crédito</a>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Cartões de crédito</h2>
+          <a href="{% url 'addCreditCard' %}" class="btn btn-sm btn-outline-light"><i class="bi bi-plus"></i> Adicionar</a>
+        </div>
+        {% for card in credit_cards %}{% include 'includes/card_item.html' with kind='credito' %}{% empty %}<p class="text-secondary small mb-0">Nenhum cartão cadastrado.</p>{% endfor %}
+      </div>
+      <div class="panel p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Cartões de débito</h2>
+          <a href="{% url 'addDebitCard' %}" class="btn btn-sm btn-outline-light"><i class="bi bi-plus"></i> Adicionar</a>
+        </div>
+        {% for card in debit_cards %}{% include 'includes/card_item.html' with kind='debito' %}{% empty %}<p class="text-secondary small mb-0">Nenhum cartão cadastrado.</p>{% endfor %}
+      </div>
+    </div>
 
-  <h2 class="mt-4">Cartões de débito</h2>
-  <ul>
-    {% for card in debit_cards %}
-      <li>
-        {{ card.card_holder }} — {{ card.masked_number }} — validade {{ card.expiration_date|date:"m/Y" }}
-        {% if card.is_expired %}<span style="color: crimson;">(vencido)</span>{% endif %}
-        <form method="post" action="{% url 'removeCard' 'debito' card.id %}" style="display:inline;">
-          {% csrf_token %}<button class="btn btn-link btn-sm" style="color: crimson;">remover</button>
-        </form>
-      </li>
-    {% empty %}
-      <li>Sem cartões de débito cadastrados.</li>
-    {% endfor %}
-  </ul>
-  <a href="{% url 'addDebitCard' %}" style="color: aliceblue;">+ cartão de débito</a>
-
-  <h2 class="mt-4">Movimentações recentes</h2>
-  <ul>
-    {% for p in payments %}
-      <li>{{ p.createdAt|date:"d/m/Y H:i" }} — {{ p.get_kind_display }} — {{ p.get_payMethod_display }} — R$ {{ p.amount }} ({{ p.get_status_display }})</li>
-    {% empty %}
-      <li>Nenhuma movimentação.</li>
-    {% endfor %}
-  </ul>
+    <div class="col-lg-7">
+      <div class="panel p-3">
+        <h2 class="h5">Movimentações recentes</h2>
+        {% if payments %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr class="text-secondary small"><th>Data</th><th>Tipo</th><th>Forma</th><th class="text-end">Valor</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td class="small">{{ p.createdAt|date:"d/m/Y H:i" }}</td>
+                <td>{{ p.get_kind_display }}{% if p.status == 'REFUNDED' %} <span class="badge text-bg-secondary">reembolsado</span>{% endif %}</td>
+                <td class="small text-secondary">{{ p.get_payMethod_display }}</td>
+                <td class="text-end fw-semibold {% if p.kind == 'PURCHASE' %}text-danger-emphasis{% else %}text-success{% endif %}">
+                  {% if p.kind == 'PURCHASE' %}−{% else %}+{% endif %} R$ {{ p.amount }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">Nenhuma movimentação ainda.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock content %}

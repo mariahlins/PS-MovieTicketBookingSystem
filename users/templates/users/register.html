@@ -1,19 +1,21 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Criar conta · CinePass{% endblock %}
+
 {% block content %}
-
-<body class="noscroll">
-    <div class="login-container">
-        <div class="login-box">
-            <div class="loginform">
-                <form action="{% url 'register' %}" method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="login-btn">Register</button><br>
-                    <input type="hidden" name="next" value="{% url 'index' %}" />
-                </form>
-            </div>
-        </div>
-</body>
+<div class="container auth-wrap py-5">
+  <div class="card panel mx-auto w-100" style="max-width: 560px;">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <h1 class="h3 fw-bold">Criar conta</h1>
+        <p class="text-secondary">Compre ingressos e receba o QR code no e-mail.</p>
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' %}
+        <button type="submit" class="btn btn-primary w-100 btn-lg mt-2">Criar conta</button>
+      </form>
+      <p class="text-center text-secondary mt-4 mb-0">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+    </div>
+  </div>
 </div>
-
 {% endblock content %}

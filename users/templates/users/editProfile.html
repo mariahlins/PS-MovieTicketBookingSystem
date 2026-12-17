@@ -1,12 +1,5 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-    <p>Editar perfil:</p>
-    <form action="{% url 'editProfile' %}" method='post' style="color: aliceblue;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Salvar</button>
-    </form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Editar perfil · CinePass{% endblock %}
+{% block heading %}Editar perfil{% endblock %}
+{% block subtitle %}Seus dados e preferências de e-mail.{% endblock %}
+{% block cancel_url %}{% url 'perfilClient' %}{% endblock %}

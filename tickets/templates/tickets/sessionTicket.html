@@ -1,23 +1,46 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Reservar assento {{ ticket.seatNumber }} · CinePass{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 520px; color: aliceblue;">
-    <h1>Reservar ingresso</h1>
-    <div class="card" style="color: #222;">
-        <div class="card-body">
-            <h2>{{ ticket.session.movie.title }}</h2>
-            <p>{{ ticket.session.cinema }} · {{ ticket.session.date|date:"d/m/Y" }} às {{ ticket.session.hour }}</p>
-            <p><strong>Assento {{ ticket.seatNumber }}</strong></p>
-            <ul>
-                {% for label, price in prices %}<li>{{ label }}: R$ {{ price }}</li>{% endfor %}
-            </ul>
-            <form method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-primary">Reservar e ir para o pagamento</button>
-                <a href="{% url 'tickets' ticket.session.id %}" class="btn btn-link">Escolher outro assento</a>
-            </form>
+<div class="container py-4" style="max-width: 900px;">
+  <a href="{% url 'tickets' ticket.session.id %}" class="small text-secondary text-decoration-none"><i class="bi bi-arrow-left"></i> Escolher outro assento</a>
+  <h1 class="h2 fw-bold mt-2 mb-4">Assento {{ ticket.seatNumber }}</h1>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <form method="post" class="panel p-4" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+
+        <h2 class="h5 mb-3">Tipo de ingresso</h2>
+        <div class="d-grid gap-2 mb-4">
+          {% for key, label, price in prices %}
+          <input type="radio" class="btn-check" name="ticketType" id="type-{{ key }}" value="{{ key }}"
+                 {% if form.ticketType.value == key or not form.ticketType.value and forloop.first %}checked{% endif %}>
+          <label class="option-card d-flex justify-content-between align-items-center" for="type-{{ key }}">
+            <span>
+              <span class="fw-semibold">{{ label }}</span>
+              {% if key == 'MEIA' %}<span class="d-block small text-secondary">Estudantes e professores, com documento</span>{% endif %}
+              {% if key == 'IDOSO' %}<span class="d-block small text-secondary">60 anos ou mais, com documento</span>{% endif %}
+            </span>
+            <span class="fw-semibold">R$ {{ price }}</span>
+          </label>
+          {% endfor %}
         </div>
+        {% for e in form.ticketType.errors %}<div class="text-danger small mb-2">{{ e }}</div>{% endfor %}
+
+        <label class="form-label" for="id_coupon_code">Cupom de desconto <span class="text-secondary small">(opcional)</span></label>
+        <input type="text" name="coupon_code" id="id_coupon_code" maxlength="30" placeholder="Ex.: BEMVINDO10"
+               class="form-control text-uppercase {% if form.coupon_code.errors %}is-invalid{% endif %}" value="{{ request.POST.coupon_code|default:'' }}">
+        {% for e in form.coupon_code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Reservar e ir para o pagamento</button>
+        <p class="small text-secondary text-center mt-2 mb-0"><i class="bi bi-hourglass-split"></i> O assento fica guardado por alguns minutos até o pagamento.</p>
+      </form>
     </div>
+    <div class="col-md-5">
+      {% include 'includes/ticket_summary.html' %}
+    </div>
+  </div>
 </div>
 {% endblock %}

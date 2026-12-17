@@ -1,61 +1,61 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Pagamento · CinePass{% endblock %}
+
 {% block content %}
-<div class="container" style="max-width: 560px; color: aliceblue;">
-    <h1>Pagamento</h1>
-    <p>
-        {{ ticket.session.movie.title }} · assento {{ ticket.seatNumber }} · {{ ticket.get_ticketType_display }}
-        {% if ticket.coupon %} · cupom {{ ticket.coupon.code }}{% endif %}
-    </p>
-    <p>Total: <strong>R$ {{ ticket.price }}</strong></p>
-    {% if ticket.expires_at %}
-    <p><small>Reserva válida até {{ ticket.expires_at|time:"H:i" }}. Depois disso o assento é liberado.</small></p>
-    {% endif %}
+<div class="container py-4" style="max-width: 900px;">
+  <h1 class="h2 fw-bold mb-1">Pagamento</h1>
+  {% if ticket.expires_at %}
+  <p class="text-secondary"><i class="bi bi-hourglass-split"></i> Reserva válida até <strong class="text-body">{{ ticket.expires_at|time:"H:i" }}</strong>. Depois disso o assento é liberado.</p>
+  {% endif %}
 
-    <form method="POST">
+  <div class="row g-4">
+    <div class="col-md-7">
+      <form method="post" class="panel p-4" novalidate>
         {% csrf_token %}
-        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
-        {% for error in form.payment_method.errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+        {% for error in form.payment_method.errors %}<div class="alert alert-danger py-2">Escolha uma forma de pagamento.</div>{% endfor %}
+        {% with selected=form.payment_method.value %}
+        <div class="d-grid gap-2">
+          <input type="radio" class="btn-check" name="payment_method" id="pm-wallet" value="WALLET" {% if selected == 'WALLET' or not selected %}checked{% endif %}>
+          <label class="option-card d-flex justify-content-between align-items-center" for="pm-wallet">
+            <span><i class="bi bi-wallet2 me-2"></i><span class="fw-semibold">Carteira</span></span>
+            <span class="small {% if wallet_balance < ticket.price %}text-danger{% else %}text-secondary{% endif %}">saldo R$ {{ wallet_balance }}</span>
+          </label>
 
-        <div class="mb-2">
-            <label><input type="radio" name="payment_method" value="WALLET" required> Carteira (saldo: R$ {{ wallet_balance }})</label>
-        </div>
+          <input type="radio" class="btn-check" name="payment_method" id="pm-pix" value="PIX" {% if selected == 'PIX' %}checked{% endif %}>
+          <label class="option-card" for="pm-pix"><i class="bi bi-qr-code me-2"></i><span class="fw-semibold">PIX</span> <span class="small text-secondary">· aprovação na hora (simulado)</span></label>
 
-        <div class="mb-2">
-            <label><input type="radio" name="payment_method" value="CREDIT_CARD"> Cartão de crédito</label>
+          <input type="radio" class="btn-check" name="payment_method" id="pm-credit" value="CREDIT_CARD" {% if selected == 'CREDIT_CARD' %}checked{% endif %}>
+          <label class="option-card" for="pm-credit">
+            <i class="bi bi-credit-card me-2"></i><span class="fw-semibold">Cartão de crédito</span>
             {% if credit_cards %}
-            <select name="credit_card_id" class="form-select form-select-sm">
-                {% for card in credit_cards %}
-                <option value="{{ card.id }}">{{ card.card_holder }} — {{ card.masked_number }}{% if card.is_expired %} (vencido){% endif %}</option>
-                {% endfor %}
+            <select name="credit_card_id" class="form-select form-select-sm mt-2" aria-label="Cartão de crédito">
+              {% for card in credit_cards %}<option value="{{ card.id }}" {% if card.is_expired %}disabled{% endif %}>{{ card.masked_number }} · {{ card.card_holder }}{% if card.is_expired %} (vencido){% endif %}</option>{% endfor %}
             </select>
-            {% else %}
-            <small>Nenhum cartão. <a href="{% url 'addCreditCard' %}">Cadastrar</a></small>
-            {% endif %}
-        </div>
+            {% else %}<span class="d-block small text-secondary mt-1">Nenhum cartão. <a href="{% url 'addCreditCard' %}">Cadastrar</a></span>{% endif %}
+          </label>
 
-        <div class="mb-2">
-            <label><input type="radio" name="payment_method" value="DEBIT_CARD"> Cartão de débito</label>
+          <input type="radio" class="btn-check" name="payment_method" id="pm-debit" value="DEBIT_CARD" {% if selected == 'DEBIT_CARD' %}checked{% endif %}>
+          <label class="option-card" for="pm-debit">
+            <i class="bi bi-credit-card-2-back me-2"></i><span class="fw-semibold">Cartão de débito</span>
             {% if debit_cards %}
-            <select name="debit_card_id" class="form-select form-select-sm">
-                {% for card in debit_cards %}
-                <option value="{{ card.id }}">{{ card.card_holder }} — {{ card.masked_number }}{% if card.is_expired %} (vencido){% endif %}</option>
-                {% endfor %}
+            <select name="debit_card_id" class="form-select form-select-sm mt-2" aria-label="Cartão de débito">
+              {% for card in debit_cards %}<option value="{{ card.id }}" {% if card.is_expired %}disabled{% endif %}>{{ card.masked_number }} · {{ card.card_holder }}{% if card.is_expired %} (vencido){% endif %}</option>{% endfor %}
             </select>
-            {% else %}
-            <small>Nenhum cartão. <a href="{% url 'addDebitCard' %}">Cadastrar</a></small>
-            {% endif %}
+            {% else %}<span class="d-block small text-secondary mt-1">Nenhum cartão. <a href="{% url 'addDebitCard' %}">Cadastrar</a></span>{% endif %}
+          </label>
         </div>
-
-        <div class="mb-3">
-            <label><input type="radio" name="payment_method" value="PIX"> PIX</label>
-        </div>
-
-        <button type="submit" class="btn btn-success">Pagar R$ {{ ticket.price }}</button>
-    </form>
-
-    <form action="{% url 'cancelTicket' ticket.id %}" method="post" class="mt-3">
+        {% endwith %}
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Pagar R$ {{ ticket.price }}</button>
+      </form>
+      <form action="{% url 'cancelTicket' ticket.id %}" method="post" class="text-center mt-3">
         {% csrf_token %}
-        <button type="submit" class="btn btn-outline-light btn-sm">Desistir da reserva</button>
-    </form>
+        <button type="submit" class="btn btn-link text-secondary btn-sm">Desistir e liberar o assento</button>
+      </form>
+    </div>
+    <div class="col-md-5">
+      {% include 'includes/ticket_summary.html' %}
+    </div>
+  </div>
 </div>
 {% endblock content %}

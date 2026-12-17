@@ -1,26 +1,40 @@
 {% extends 'cinemas/base.html' %}
+{% block title %}Ingresso · {{ ticket.session.movie.title }} · CinePass{% endblock %}
+
 {% block content %}
-<div class="container text-center" style="max-width: 420px; color: aliceblue;">
-    <h1>{{ ticket.session.movie.title }}</h1>
-    <p>{{ ticket.session.cinema }} · Sala {{ ticket.session.room.roomNumber|default:"-" }}</p>
-    <p><strong>{{ ticket.session.date|date:"d/m/Y" }} às {{ ticket.session.hour }}</strong></p>
-    <p>Assento {{ ticket.seatNumber }} · {{ ticket.get_ticketType_display }} · R$ {{ ticket.price }}</p>
+<div class="container py-4" style="max-width: 460px;">
+  <div class="panel overflow-hidden text-center">
+    <div class="ticket-stub" style="border-right: 0; border-bottom: 2px dashed rgba(255,255,255,.35); min-width: 0;">
+      <div class="small text-uppercase" style="letter-spacing: .15rem;">CinePass</div>
+      <div class="fs-4 fw-bold mt-1">{{ ticket.session.movie.title }}</div>
+      <div>{{ ticket.session.date|date:"D, d/m/Y" }} · {{ ticket.session.hour }}</div>
+    </div>
+    <div class="p-4">
+      {% if ticket.paid %}
+        <div class="qr-box mb-3"><img src="{% url 'ticketQrCode' ticket.id %}" alt="QR code do ingresso"></div>
+        <p class="small text-secondary">Apresente este QR code na entrada da sala.</p>
+      {% elif ticket.status == 'PENDING' %}
+        <div class="alert alert-warning">Reserva aguardando pagamento{% if ticket.expires_at %} até {{ ticket.expires_at|time:"H:i" }}{% endif %}.</div>
+        <a class="btn btn-primary w-100 mb-3" href="{% url 'payTicket' ticket.id %}">Pagar agora</a>
+      {% endif %}
 
-    {% if ticket.paid %}
-        <img src="{% url 'ticketQrCode' ticket.id %}" alt="QR code do ingresso" style="width: 260px; background: white; padding: 8px; border-radius: 8px;">
-        <p class="mt-2"><small>Apresente este QR code na entrada da sala.</small></p>
-    {% elif ticket.status == 'PENDING' %}
-        <p>Reserva aguardando pagamento.</p>
-        <a class="btn btn-success" href="{% url 'payTicket' ticket.id %}">Pagar agora</a>
-    {% endif %}
+      <div class="row text-start g-2 small">
+        <div class="col-6"><div class="text-secondary">Cinema</div><div class="fw-semibold">{{ ticket.session.cinema.cinemaName }}</div></div>
+        <div class="col-6"><div class="text-secondary">Sala</div><div class="fw-semibold">{{ ticket.session.room.roomNumber|default:"-" }}</div></div>
+        <div class="col-6"><div class="text-secondary">Assento</div><div class="fw-semibold fs-5">{{ ticket.seatNumber }}</div></div>
+        <div class="col-6"><div class="text-secondary">Ingresso</div><div class="fw-semibold">{{ ticket.get_ticketType_display }} · R$ {{ ticket.price }}</div></div>
+      </div>
 
-    {% if ticket.is_reserved and not ticket.session.has_started %}
-    <form action="{% url 'cancelTicket' ticket.id %}" method="post" class="mt-3"
-          onsubmit="return confirm('Cancelar este ingresso?{% if ticket.paid %} O valor volta para a sua carteira.{% endif %}');">
+      {% if ticket.is_reserved and not ticket.session.has_started %}
+      <form action="{% url 'cancelTicket' ticket.id %}" method="post" class="mt-4">
         {% csrf_token %}
-        <button type="submit" class="btn btn-outline-light btn-sm">Cancelar ingresso</button>
-    </form>
-    {% endif %}
-    <p class="mt-3"><a href="{% url 'activeTickets' %}" style="color: aliceblue;">Meus ingressos</a></p>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-x-circle"></i> Cancelar ingresso{% if ticket.paid %} (valor volta para a carteira){% endif %}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <p class="text-center mt-3"><a href="{% url 'activeTickets' %}" class="text-secondary"><i class="bi bi-arrow-left"></i> Meus ingressos</a></p>
 </div>
 {% endblock content %}

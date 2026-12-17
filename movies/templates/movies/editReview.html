@@ -1,11 +1,4 @@
-{% extends 'cinemas/base.html' %}
-
-{% block content %}
-
-<form action="{% url 'editReview' review.id %}" method='post'>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button name="submit">Salvar</button>
-</form>
-
-{% endblock %}
+{% extends 'cinemas/form_page.html' %}
+{% block title %}Editar avaliação · CinePass{% endblock %}
+{% block heading %}Editar avaliação de {{ review.movie.title }}{% endblock %}
+{% block cancel_url %}{% url 'movie' review.movie.id %}{% endblock %}
